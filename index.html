@@ -76,6 +76,7 @@ try { if (TOKEN) localStorage.setItem("shopWorkerToken", TOKEN); else TOKEN = lo
 var ICONS = { "Tasks": "☑", "My day": "▦", "General": "⚑", "Blanks": "▤", "Batches": "▤", "CNC": "◈", "Hand work": "✋", "Parts": "▣", "Kitchens": "⌂", "Jobs": "☰", "Stock check": "✓", "Help": "?" };
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function jsq(s){ return esc(JSON.stringify(String(s == null ? "" : s))); }  // V144: a value inside onclick stays a plain string (as Shop Hub, V140)
 function hm(m){ m = Math.max(0, Math.round(m || 0)); return (m >= 60 ? Math.floor(m / 60) + " h " : "") + (m % 60) + " min"; }
 function toast(t, err){ var x = $("toast"); x.textContent = t; x.className = err ? "err" : ""; x.style.display = "block"; clearTimeout(x._h); x._h = setTimeout(function(){ x.style.display = "none"; }, err ? 7000 : 3000); }
 var ACTIONS = { wkState: ["state"], wkClockIn: ["clockIn"], wkClockOut: ["clockOut"], wkStart: ["start", "a", "o", "i"], wkPause: ["pause"],
@@ -167,7 +168,7 @@ function wDay(d){ var a = String(d).split("-"); return new Date(+a[0], +a[1] - 1
 function weekCard(){
   var w = S.week; if (!w) return "";
   var rows = w.jobs.map(function(j){
-    return '<div class="row" style="cursor:pointer" onclick="weekGo(\'job\',\'' + esc(j.key || "") + '\')"><div><b>' + esc(j.name) + '</b> <span class="chip c-wood">' + esc(j.stage) + '</span><div class="note">' + wDay(j.start) + ' → ' + wDay(j.end) + '</div></div>' +
+    return '<div class="row" style="cursor:pointer" onclick="weekGo(\'job\',' + jsq(j.key || "") + ')"><div><b>' + esc(j.name) + '</b> <span class="chip c-wood">' + esc(j.stage) + '</span><div class="note">' + wDay(j.start) + ' → ' + wDay(j.end) + '</div></div>' +
       (j.late ? '<span class="chip c-red">late</span>' : j.dueNow ? '<span class="chip c-amber">due ' + wDay(j.end) + '</span>' : j.startsNow ? '<span class="chip c-green">starts ' + wDay(j.start) + '</span>' : '<span class="chip c-grey">in work</span>') + '</div>'; })
     .concat(w.tasks.map(function(t){ return '<div class="row" style="cursor:pointer" onclick="weekGo(\'task\',\'\')"><div>☑ ' + esc(t.title) + '</div><span class="chip ' + (t.late ? "c-red" : "c-amber") + '">' + (t.late ? "overdue " : "due ") + wDay(t.due) + '</span></div>'; }))
     .concat(w.orders.map(function(o){ return '<div class="row" style="cursor:pointer" onclick="weekGo(\'cnc\',\'\')"><div>◈ CNC map ' + esc(o.tier) + (o.design ? " · " + esc(o.design) : "") + '</div><span class="chip ' + (o.late ? "c-red" : "c-green") + '">' + (o.late ? "overdue " : "due ") + wDay(o.due) + '</span></div>'; }));

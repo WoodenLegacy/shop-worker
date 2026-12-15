@@ -1,0 +1,15 @@
+// V150: Map notebook - keeps the page on this PC so it opens without internet. Requests to Shop Hub are not touched.
+var CACHE = "map-notebook-v150";
+var FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })
+    .then(function () { return self.clients.claim(); }));
+});
+self.addEventListener("fetch", function (e) {
+  var u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== location.origin) return;  // Shop Hub and Drive go straight to the network
+  e.respondWith(fetch(e.request).then(function (r) {  // online: the newest page, kept for later
+    var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); return r;
+  }, function () { return caches.match(e.request, { ignoreSearch: true }).then(function (r) { return r || caches.match("./index.html"); }); }));
+});
