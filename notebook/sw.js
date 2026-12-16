@@ -1,6 +1,7 @@
 // V150: Map notebook - keeps the page on this PC so it opens without internet. Requests to Shop Hub are not touched.
-var CACHE = "map-notebook-v150";
-var FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+var CACHE = "map-notebook-v150-2";  // V150.2: new files to keep
+var FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./help/who.png", "./help/new-map.png", "./help/start-step.png",
+  "./help/timer.png", "./help/finish-map.png", "./help/process.png", "./help/log.png"];  // V150.2: Help pictures work offline too
 self.addEventListener("install", function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); })

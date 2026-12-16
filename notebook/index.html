@@ -37,7 +37,7 @@
   .tabs button{border:0;background:transparent;padding:8px 14px;border-radius:8px;font-weight:600;cursor:pointer;color:var(--muted)}
   .tabs button.on{background:var(--wood-soft);color:var(--wood)}
   .clock{font:700 52px/1 ui-monospace,Consolas,monospace;letter-spacing:1px}
-  .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+  .two{display:grid;grid-template-columns:minmax(0,1fr);gap:0}  /* V150.2: one column, full width - two columns left an empty half */
   @media(max-width:860px){.two{grid-template-columns:1fr}}
   .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs div{position:relative}
   .thumbs img{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
@@ -47,9 +47,10 @@
   table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{font-size:12px;color:var(--muted)}
   .step{border-top:1px solid var(--line);padding:12px 0}.step:first-child{border-top:0}
   .step h3{margin:0 0 4px}.kv span{display:inline-block;margin:2px 10px 2px 0}
+  .shot{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px;margin:8px 0 12px}  /* V150.2: Help screenshots */
   .pimg{width:180px;height:130px;object-fit:cover;border-radius:6px;border:1px solid var(--line);margin:4px 6px 0 0}
   #busy{position:fixed;inset:0;background:#0003;display:none;place-items:center;z-index:9}#busy div{background:#fff;padding:14px 22px;border-radius:10px;font-weight:600}
-  @media print{header.top,.people,.tabs,#work,#log,.noprint{display:none!important}#proc{display:block!important}body{background:#fff}.card{border:0;padding:0}}
+  @media print{header.top,.people,.tabs,#work,#log,#help,.noprint{display:none!important}#proc{display:block!important}body{background:#fff}.card{border:0;padding:0}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -58,10 +59,31 @@
 <main>
   <div id="nolink" class="card" style="display:none"><h2>Open the notebook link</h2><div class="note">An owner copies it in Shop Hub &gt; CNC maps &gt; Map notebook and opens it here once. Then Chrome menu &gt; Cast, save and share &gt; Install page as app puts the notebook on the desktop.</div><div id="nolinkMsg" class="alert a-red" style="display:none"></div></div>
   <div class="people row" id="people"></div>
-  <div class="tabs"><button data-t="work" class="on">Work</button><button data-t="proc">Process</button><button data-t="log">Log</button></div>
+  <div class="tabs"><button data-t="work" class="on">Work</button><button data-t="proc">Process</button><button data-t="log">Log</button><button data-t="help">Help</button></div>
   <section id="work"></section>
   <section id="proc" style="display:none"></section>
   <section id="log" style="display:none"></section>
+  <section id="help" style="display:none"><div class="card"><!-- V150.2: the notebook's instruction, also in System Guide > Map notebook guide -->
+    <h2>How to use the map notebook</h2>
+    <h3>Every map</h3>
+    <ol>
+      <li><b>Who works</b>: press your name at the top. Each person has their own timer; a green dot shows whose timer runs.<img class="shot" src="help/who.png" alt="Who works and the tabs" loading="lazy"></li>
+      <li><b>New map</b> (needs internet): choose an order or "No order - for stock", the size and the place, then <b>Start the map</b>. Shop Hub gives the serial number and takes the blank off the stock.<img class="shot" src="help/new-map.png" alt="New map card" loading="lazy"></li>
+      <li><b>Start a step</b>: choose the map, the step and Hands-on or CNC running, then <b>Start timer</b>. Under the step you see how it is usually done and how long it usually takes.<img class="shot" src="help/start-step.png" alt="Start a step card" loading="lazy"></li>
+      <li>While you work: write in <b>What I am doing</b> exactly what you do and how, fill the settings you used (bit, feed, RPM, stepover, depth, grit), add photos. <b>Pause</b> for a break.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
+      <li><b>Stop and save</b> when the step is done. Choose <b>Must be redone</b> in Result if it went wrong. The step goes to Shop Hub at once, or later when the internet is back.</li>
+      <li>Repeat 3 to 5 for every step. CNC running = machine time: start it when the CNC starts and stop it when it ends.</li>
+      <li><b>Finish a map</b> (needs internet): choose the map, Good or Defect (with a note), add a photo of the finished map, <b>Finish the map</b>. The parts and the box come off the stock and the map passport gets its cost.<img class="shot" src="help/finish-map.png" alt="Finish a map card" loading="lazy"></li>
+    </ol>
+    <h3>Process</h3>
+    <p>Each size step by step: the usual minutes, the settings, the last notes and photos. <b>Print / save as PDF</b> gives a printed instruction. It only shows what was timed and written - the better the notes, the better the instruction.</p><img class="shot" src="help/process.png" alt="Process of a size with a timed step" loading="lazy">
+    <h3>Log</h3>
+    <p>"Waiting to be sent" = steps not yet in Shop Hub (no internet). A red message = Shop Hub refused it (for example, the person is no longer active in Team): fix the reason, or press <b>Remove</b>.</p><img class="shot" src="help/log.png" alt="Log: a step waiting to be sent" loading="lazy">
+    <h3>Install on this PC</h3>
+    <p>In Chrome: the install icon at the right end of the address bar (a small screen with a down arrow, left of the star) &gt; Install. The notebook gets its own window and a desktop icon. A new link from Shop Hub (CNC maps &gt; Map notebook) stops the old one.</p>
+    <h3>Steps of a size (owners)</h3>
+    <p>Sheet <b>Map_Steps</b>: Tier = All, or the sizes it belongs to ("Medium, Large"); Order = place in the list; Kind = hand or machine; Standard settings and Checklist show before the step starts. Press <b>Sync</b> here after a change.</p>
+  </div></section>
 </main>
 <div id="busy"><div>Working…</div></div>
 <script>
@@ -173,7 +195,12 @@ function timerCancel(){ if (!window.confirm("Throw this timer away? Nothing is s
 function addPhotos(input, who){
   var files = [].slice.call(input.files || []); input.value = "";
   Promise.all(files.map(shrink)).then(function(list){
-    if (who === "done") { PHOTO_DONE = list[0] || PHOTO_DONE; render(); return; }
+    if (who === "done") {  // V150.2: the chosen map, quality and note stay when the photo is added (render() rebuilt them empty)
+      var keep = ["dMap", "dQ", "dNote"].map(function(id){ return $(id) ? $(id).value : ""; });
+      PHOTO_DONE = list[0] || PHOTO_DONE; render();
+      ["dMap", "dQ", "dNote"].forEach(function(id, i){ if ($(id) && keep[i]) $(id).value = keep[i]; });
+      return;
+    }
     DRAFT[ME] = (DRAFT[ME] || []).concat(list).slice(0, 6); return dPut(ME, DRAFT[ME]).then(render);
   }, toastErr);
 }
@@ -203,6 +230,7 @@ function renderNet(){
 function render(){
   qAll().then(function(l){ QN = l.length; renderNet(); if (TAB === "log") renderLog(l); }, function(){});
   if (!TOKEN) noLink("");
+  ["work", "proc", "log", "help"].forEach(function(t){ $(t).style.display = t === TAB ? "" : "none"; });  // V150.2: Help shows before the first load too
   if (!S) { $("work").innerHTML = '<div class="card"><div class="note">' + (navigator.onLine ? "Loading from Shop Hub…" : "Connect to the internet once to load the people, maps and steps.") + '</div></div>'; return; }
   if (ME && !S.people.some(function(p){ return p.name === ME; })) ME = "";
   $("people").innerHTML = '<span class="note">Who works:</span>' + S.people.map(function(p){
@@ -210,7 +238,6 @@ function render(){
   [].forEach.call($("people").querySelectorAll("button"), function(b){ b.onclick = function(){ timerKeep(); ME = b.dataset.p; ls.set("mlMe", ME);
     dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; render(); }, function(){ render(); }); }; });
   document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.t === TAB); });
-  ["work", "proc", "log"].forEach(function(t){ $(t).style.display = t === TAB ? "" : "none"; });
   if (TAB === "work") renderWork(); else if (TAB === "proc") renderProcess();
 }
 function mapLabel(m){ return "#" + m.serial + " · " + m.tier + (m.design ? " · " + m.design : "") + (m.worker ? " · " + m.worker : ""); }
