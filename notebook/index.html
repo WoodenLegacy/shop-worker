@@ -31,6 +31,7 @@
   input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
   textarea{resize:vertical}
   .people button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+  .modebar .btn{flex:1;min-width:240px}  /* V151 */
   .people button.on{background:var(--wood);border-color:var(--wood);color:#fff}
   .people button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px}
   .tabs{display:flex;gap:6px;margin:12px 0}
@@ -67,6 +68,14 @@
   <section id="log" style="display:none"></section>
   <section id="help" style="display:none"><div class="card"><!-- V150.2: the notebook's instruction, also in System Guide > Map notebook guide -->
     <h2>How to use the map notebook</h2>
+    <h3>First: what are you working on?</h3>
+    <p>At the top of Work: <b>Wood batch</b> = rough boards from the store become blanks (plane, rip into lamellas, glue, plane again, glue panels, cut blanks). <b>Maps</b> = a ready blank becomes a finished map. Never start a map for wood work - a map takes a blank off the stock.</p>
+    <h3>Wood batch</h3>
+    <ol>
+      <li><b>Start a new wood batch</b> (needs internet) - it gets a number, WB-001, WB-002...</li>
+      <li><b>Start a step - wood batch</b>: choose the batch and the step, <b>Start timer</b>, write what you do, add photos, <b>Stop and save</b> - as for maps.</li>
+      <li>At the end: <b>Finish a wood batch</b> - type the boards used and how many blanks of each size came out. The blanks go on the stock with their cost (wood + time); the boards come off it.</li>
+    </ol>
     <h3>Every map</h3>
     <ol>
       <li><b>Who works</b>: press your name at the top. Each person has their own timer; a green dot shows whose timer runs.<img class="shot" src="help/who.png" alt="Who works and the tabs" loading="lazy"></li>
@@ -78,7 +87,7 @@
       <li><b>Finish a map</b> (needs internet): choose the map, Good or Defect (with a note), add a photo of the finished map, <b>Finish the map</b>. The parts and the box come off the stock and the map passport gets its cost.<img class="shot" src="help/finish-map.png" alt="Finish a map card" loading="lazy"></li>
     </ol>
     <h3>Process</h3>
-    <p>Each size step by step: the usual minutes, the settings, the last notes and photos. <b>Print / save as PDF</b> gives a printed instruction. It only shows what was timed and written - the better the notes, the better the instruction.</p><img class="shot" src="help/process.png" alt="Process of a size with a timed step" loading="lazy">
+    <p>Each size step by step: the usual minutes, the settings, the last notes and photos. <b>Print / save as PDF</b> gives a printed instruction. It only shows what was timed and written - the better the notes, the better the instruction. <b>Make instruction PDF</b> (needs internet) makes a PDF with the photos - open it, print it, keep it in the shop.</p><img class="shot" src="help/process.png" alt="Process of a size with a timed step" loading="lazy">
     <h3>Log</h3>
     <p>"Waiting to be sent" = steps not yet in Shop Hub (no internet). A red message = Shop Hub refused it (for example, the person is no longer active in Team): fix the reason, or press <b>Remove</b>.</p><img class="shot" src="help/log.png" alt="Log: a step waiting to be sent" loading="lazy">
     <h3>Install on this PC</h3>
@@ -98,6 +107,7 @@ var ls = { get: function(k, d){ try { var v = localStorage.getItem(k); return v 
            set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 var SET_FIELDS = [["bit", "Bit"], ["feed", "Feed (in/min)"], ["rpm", "RPM"], ["stepover", "Stepover"], ["depth", "Depth per pass"], ["grit", "Grit / finish"]];
 
+var MODE = ls.get("mlMode", "maps");  // V151: "wood" = a wood batch (boards -> blanks), "maps" = maps (blank -> finished map)
 var TOKEN = "", S = ls.get("mlState", null), ME = ls.get("mlMe", ""), TAB = "work", PTIER = ls.get("mlTier", ""), SYNCING = false, LASTERR = "", QN = 0, DRAFT = {};
 var TIMERS = ls.get("mlTimers", {});  // person -> running timer (photos live in IndexedDB "drafts")
 (function(){
@@ -189,7 +199,7 @@ function timerKeep(){  // the typed note and settings stay when the page reloads
 function timerStop(){
   var t = TIMERS[ME]; if (!t) return; timerKeep();
   var now = Date.now(), m = Math.round(mins(t, now) * 10) / 10;
-  var rec = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 8), person: ME, serial: t.serial, serials: t.serials || (t.serial ? [t.serial] : []), tier: t.tier, step: t.step, kind: t.kind,
+  var rec = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 8), person: ME, batch: t.batch || "", serial: t.serial, serials: t.serials || (t.serial ? [t.serial] : []), tier: t.tier, step: t.step, kind: t.kind,
               start: new Date(t.start).toISOString(), end: new Date(now).toISOString(), minutes: m, note: t.note, settings: t.settings, result: t.result, photos: DRAFT[ME] || [] };
   qPut(rec).then(function(){ delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; return dDel(ME); }).then(function(){ render(); sync(); }, toastErr);
 }
@@ -212,7 +222,7 @@ function dropPhoto(i){ (DRAFT[ME] || []).splice(i, 1); dPut(ME, DRAFT[ME]).then(
 var PHOTO_DONE = "";
 function mapStart(){
   var o = $("nOrder").value;
-  busy(post({ action: "start", person: ME, tier: $("nTier").value, design: $("nDesign").value, orderId: o })).then(function(r){ var s = r.serial; setState(r); render(); if ($("wMap")) { $("wMap").value = s; renderStartHint(); } });
+  busy(post({ action: "start", person: ME, tier: $("nTier").value, design: $("nDesign").value, orderId: o, haveBlank: !!($("nHave") && $("nHave").checked) })).then(function(r){ var s = r.serial; setState(r); render(); if ($("wMap")) { $("wMap").value = s; renderStartHint(); } });
 }
 function mapDone(){
   var serial = $("dMap").value; if (!serial) return;
@@ -246,8 +256,11 @@ function mapLabel(m){ return "#" + m.serial + " · " + m.tier + (m.design ? " ·
 function renderWork(){
   if (!ME) { $("work").innerHTML = '<div class="card"><div class="note">Choose who works (above).</div></div>'; return; }
   var t = TIMERS[ME], online = navigator.onLine, maps = S.maps || [], h = '<div class="two"><div>';
+  if (!t) h = '<div class="card modebar"><b>What are you working on?</b><div class="row" style="margin-top:8px">' +  // V151: two jobs, two screens - no map by mistake
+    '<button class="btn ' + (MODE === "wood" ? "btn-p" : "btn-s") + '" data-mode="wood">Wood batch: rough boards &rarr; blanks</button>' +
+    '<button class="btn ' + (MODE !== "wood" ? "btn-p" : "btn-s") + '" data-mode="maps">Maps: a ready blank &rarr; finished map</button></div></div>' + h;
   if (t) {
-    var map = t.serials && t.serials.length > 1 ? "Batch: maps #" + t.serials.join(", #") + " (time split by size)" : t.serial ? "Map #" + t.serial : "No map (test)";  // V150.4
+    var map = t.batch ? "Wood batch " + t.batch : t.serials && t.serials.length > 1 ? "Batch: maps #" + t.serials.join(", #") + " (time split by size)" : t.serial ? "Map #" + t.serial : "No map (test)";  // V150.4
     h += '<div class="card"><h2>' + esc(t.step) + ' <span class="chip ' + (t.kind === "machine" ? "c-wood" : "c-green") + '">' + (t.kind === "machine" ? "CNC running" : "hands-on") + '</span></h2>' +
       '<div class="note">' + esc(map) + ' · ' + esc(t.tier) + ' · started ' + new Date(t.start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (t.pauseAt ? ' · <b>paused</b>' : '') + '</div>' +
       '<div class="clock" id="clock" style="margin:12px 0">0:00</div>' +
@@ -257,6 +270,8 @@ function renderWork(){
       '<div class="grid" style="margin-top:10px"><div><label>Result</label><select id="tRes"><option value="ok"' + (t.result !== "redo" ? " selected" : "") + '>OK</option><option value="redo"' + (t.result === "redo" ? " selected" : "") + '>Must be redone</option></select></div>' +
       '<div><label>Photos (up to 6)</label><input type="file" accept="image/*" capture="environment" multiple id="tPh"></div></div>' +
       '<div class="thumbs">' + (DRAFT[ME] || []).map(function(p, i){ return '<div><img src="' + p + '" alt="Photo ' + (i + 1) + '"><button data-i="' + i + '" title="Remove">×</button></div>'; }).join("") + '</div></div>';
+  } else if (MODE === "wood") {
+    h += woodStartCard();  // V151
   } else {
     h += '<div class="card"><h2>Start a step</h2><div class="grid">' +
       '<div><label>Map</label><select id="wMap"><option value="">No map (test / learning)</option>' + maps.map(function(m){ return '<option value="' + esc(m.serial) + '">' + esc(mapLabel(m)) + '</option>'; }).join("") + '</select></div>' +
@@ -268,16 +283,20 @@ function renderWork(){
       '<div class="row" style="margin-top:12px"><button class="btn btn-p" id="wGo">Start timer</button></div><div id="wHint" style="margin-top:10px"></div></div>';
   }
   h += '</div><div>';
-  h += '<div class="card"><h2>New map</h2>' + (online ? '' : '<div class="alert a-amber">Needs the internet (serial number and stock).</div>') + '<div class="grid">' +
+  if (MODE === "wood" && !(t && !t.batch)) h += woodCards(online); else {  // V151
+  h += '<div class="card"><h2>New map</h2>' + (online ? '' : '<div class="alert a-amber">Needs the internet (serial number and stock).</div>') +
+    '<div class="note" style="margin-bottom:8px">Only for a <b>ready blank</b>. Starting with rough boards? That is a <b>Wood batch</b> (button above).</div><div class="grid">' +
     '<div><label>From an order</label><select id="nOrder"><option value="">No order - for stock</option>' + (S.orders || []).map(function(o){ return '<option value="' + esc(o.id) + '">' + esc(o.tier + (o.design ? " · " + o.design : "") + (o.due ? " · due " + o.due : "")) + '</option>'; }).join("") + '</select></div>' +
     '<div><label>Size</label><select id="nTier">' + S.tiers.map(function(x){ return '<option>' + esc(x.tier) + '</option>'; }).join("") + '</select></div>' +
-    '<div><label>Design / place</label><input id="nDesign"></div></div><div class="row" style="margin-top:10px"><button class="btn btn-s" id="nGo"' + (online ? "" : " disabled") + '>Start the map</button></div></div>';
+    '<div><label>Design / place</label><input id="nDesign"></div></div><div id="nStock" style="margin-top:8px"></div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn btn-s" id="nGo"' + (online ? "" : " disabled") + '>Start the map</button></div></div>';
   h += '<div class="card"><h2>Finish a map</h2>' + (online ? '' : '<div class="alert a-amber">Needs the internet.</div>') + '<div class="grid">' +
     '<div><label>Map</label><select id="dMap"><option value="">Choose</option>' + maps.map(function(m){ return '<option value="' + esc(m.serial) + '">' + esc(mapLabel(m)) + '</option>'; }).join("") + '</select></div>' +
     '<div><label>Quality</label><select id="dQ"><option value="ok">Good</option><option value="defect">Defect</option></select></div>' +
     '<div><label>Photo of the finished map</label><input type="file" accept="image/*" capture="environment" id="dPh"></div></div>' +
     '<label style="margin-top:8px">Note (what went wrong, for a defect)</label><input id="dNote">' + (PHOTO_DONE ? '<div class="thumbs"><img src="' + PHOTO_DONE + '" alt="Finished map"></div>' : '') +
     '<div class="row" style="margin-top:10px"><button class="btn btn-s" id="dGo"' + (online ? "" : " disabled") + '>Finish the map</button></div></div>';
+  }
   h += '</div></div>';
   $("work").innerHTML = h;
   if (t) {
@@ -286,13 +305,85 @@ function renderWork(){
     $("tNote").oninput = timerKeep; $("tRes").onchange = timerKeep; SET_FIELDS.forEach(function(f){ $("tS_" + f[0]).oninput = timerKeep; });
     $("tPh").onchange = function(){ addPhotos(this, "step"); };
     [].forEach.call(document.querySelectorAll(".thumbs button"), function(b){ b.onclick = function(){ dropPhoto(+b.dataset.i); }; });
+  } else if (MODE === "wood") {
+    woodBind();  // V151
   } else {
     $("wMap").onchange = renderStartHint; $("wTier").onchange = renderStartHint;
     [].forEach.call(document.querySelectorAll(".wMulti"), function(c){ c.onchange = renderStartHint; });  // V150.4
     $("wStep").onchange = stepPicked; $("wGo").onclick = timerStart;
     renderStartHint();
   }
-  $("nGo").onclick = mapStart; $("dGo").onclick = mapDone; $("dPh").onchange = function(){ addPhotos(this, "done"); };
+  [].forEach.call(document.querySelectorAll("[data-mode]"), function(b){ b.onclick = function(){ MODE = b.dataset.mode; ls.set("mlMode", MODE); render(); }; });  // V151
+  if ($("nGo")) {
+    $("nGo").onclick = mapStart; $("dGo").onclick = mapDone; $("dPh").onchange = function(){ addPhotos(this, "done"); };
+    $("nTier").onchange = newMapStock; $("nOrder").onchange = newMapStock; newMapStock();
+  } else woodCardsBind();
+}
+// ---------- V151: a map needs a ready blank - say how many are in stock, stop it when there is none
+function newMapStock(){
+  var o = (S.orders || []).filter(function(x){ return x.id === $("nOrder").value; })[0], tier = o ? o.tier : $("nTier").value;
+  if (o) $("nTier").value = o.tier;
+  var t = (S.tiers || []).filter(function(x){ return x.tier === tier; })[0], n = t && t.stock != null ? t.stock : null;
+  if (!t || !t.blank) { $("nStock").innerHTML = ""; return; }
+  var ok = n >= 1;
+  $("nStock").innerHTML = ok ? '<div class="note">' + esc(t.blank) + ' in stock: <b>' + n + '</b></div>' :
+    '<div class="alert a-red"><b>No ' + esc(t.blank) + ' in stock</b> (' + n + '). Make the blanks in a <b>Wood batch</b> first.</div>' +
+    '<label class="pick"><input type="checkbox" id="nHave"> I have this blank (made before the notebook)</label>';
+  $("nGo").disabled = !navigator.onLine || !ok;
+  if ($("nHave")) $("nHave").onchange = function(){ $("nGo").disabled = !navigator.onLine || !this.checked; };
+}
+// ---------- V151: wood batch - rough boards -> planed -> lamellas -> glued -> planed -> panels -> blanks
+var WOOD = "Wood batch";
+function woodStartCard(){
+  var bs = S.batches || [];
+  return '<div class="card"><h2>Start a step - wood batch</h2>' + (bs.length ? '' : '<div class="alert a-amber">No wood batch in progress. Press <b>Start a new wood batch</b> first.</div>') +
+    '<div class="grid"><div><label>Wood batch</label><select id="wbId">' + bs.map(function(b){ return '<option value="' + esc(b.id) + '">' + esc(b.id + " · " + b.worker + " · " + b.started) + '</option>'; }).join("") + '</select></div>' +
+    '<div><label>Step</label><select id="wbStep">' + stepsOf(WOOD).map(function(x){ return '<option>' + esc(x.step) + '</option>'; }).join("") + '<option value="__other">Other…</option></select></div>' +
+    '<div id="wbOtherBox" style="display:none"><label>Other step</label><input id="wbOther"></div>' +
+    '<div><label>Kind</label><select id="wbKind"><option value="hand">Hands-on</option><option value="machine">CNC running (machine time)</option></select></div></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn btn-p" id="wbGo"' + (bs.length ? "" : " disabled") + '>Start timer</button></div><div id="wbHint" style="margin-top:10px"></div></div>';
+}
+function woodHint(){
+  var name = $("wbStep").value, st = stepsOf(WOOD).filter(function(x){ return x.step === name; })[0], p = ((S.process || {})[WOOD] || {})[name];
+  $("wbOtherBox").style.display = name === "__other" ? "" : "none";
+  if (st) $("wbKind").value = st.kind;
+  $("wbHint").innerHTML = !st ? "" : '<div class="note"><b>How it is done</b>' + (p && p.median ? ' · usually ' + p.median + ' min' : ' · not timed yet') + '</div>' +
+    (st.standard ? '<div>' + esc(st.standard) + '</div>' : '') + (st.checklist ? '<div class="note">Check: ' + esc(st.checklist) + '</div>' : '') +
+    (p && p.notes.length ? '<div style="margin-top:4px">' + esc(p.notes[0].note) + ' <span class="note">— ' + esc(p.notes[0].person) + ', ' + esc(p.notes[0].date) + '</span></div>' : '');
+}
+function woodBind(){
+  $("wbStep").onchange = woodHint; woodHint();
+  $("wbGo").onclick = function(){
+    var id = $("wbId").value, step = $("wbStep").value === "__other" ? $("wbOther").value.trim() : $("wbStep").value;
+    if (!id) return toastErr(new Error("Start a wood batch first."));
+    if (!step) return toastErr(new Error("Choose or type the step."));
+    TIMERS[ME] = { batch: id, serial: "", serials: [], tier: WOOD, step: step, kind: $("wbKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
+    saveTimers(); DRAFT[ME] = []; dDel(ME).catch(function(){}); render();
+  };
+}
+function woodCards(online){
+  var bs = S.batches || [], need = online ? '' : '<div class="alert a-amber">Needs the internet.</div>';
+  return '<div class="card"><h2>Start a new wood batch</h2>' + need + '<div class="note">Rough boards from the store &rarr; blanks. One batch can give blanks of several sizes - you type how many at the end.</div>' +
+    '<div class="row" style="margin-top:10px"><button class="btn btn-s" id="wbNew"' + (online ? "" : " disabled") + '>Start a new wood batch</button></div></div>' +
+    '<div class="card"><h2>Finish a wood batch</h2>' + need + '<div class="grid"><div><label>Wood batch</label><select id="wbDoneId">' +
+    bs.map(function(b){ return '<option value="' + esc(b.id) + '">' + esc(b.id) + '</option>'; }).join("") + '</select></div></div>' +
+    '<h3>Boards used</h3><div class="grid">' + (S.boards || []).map(function(b, i){ return '<div><label>' + esc(b.name) + ' (' + esc(b.unit) + ')</label><input type="number" min="0" step="0.5" id="wbB' + i + '"></div>'; }).join("") + '</div>' +
+    '<h3>Blanks that came out</h3><div class="grid">' + (S.blanks || []).map(function(b, i){ return '<div><label>' + esc(b.name) + ' (pcs)</label><input type="number" min="0" step="1" id="wbK' + i + '"></div>'; }).join("") + '</div>' +
+    '<label style="margin-top:8px">Defects / note</label><input id="wbNote">' +
+    '<div class="row" style="margin-top:10px"><button class="btn btn-s" id="wbDone"' + (online && bs.length ? "" : " disabled") + '>Finish the batch</button></div></div>';
+}
+function woodCardsBind(){
+  if (!$("wbNew")) return;
+  $("wbNew").onclick = function(){ busy(post({ action: "bstart", person: ME })).then(function(r){ setState(r); render(); if ($("wbId")) $("wbId").value = r.batch; }); };
+  $("wbDone").onclick = function(){
+    var boards = {}, blanks = {};
+    (S.boards || []).forEach(function(b, i){ var v = +$("wbB" + i).value; if (v > 0) boards[b.name] = v; });
+    (S.blanks || []).forEach(function(b, i){ var v = +$("wbK" + i).value; if (v > 0) blanks[b.name] = v; });
+    var list = Object.keys(blanks).map(function(k){ return blanks[k] + " x " + k; }).join(", ");
+    if (!list) return toastErr(new Error("Type how many blanks of each size came out."));
+    if (!window.confirm("Finish " + $("wbDoneId").value + "?\n" + list + "\nThe blanks go on the stock; the boards come off it.")) return;
+    busy(post({ action: "bdone", person: ME, batch: $("wbDoneId").value, boards: boards, blanks: blanks, defects: $("wbNote").value })).then(function(r){ setState(r); render(); });
+  };
 }
 function curSerials(){  // V150.4: the chosen map + the ticked ones (a batch), each once
   return [$("wMap").value].concat([].map.call(document.querySelectorAll(".wMulti:checked"), function(c){ return c.value; }))
@@ -319,12 +410,13 @@ function tick(){ var t = TIMERS[ME]; if (!t || !$("clock")) return; var m = mins
   $("clock").textContent = Math.floor(s / 3600) + ":" + ("0" + Math.floor(s / 60) % 60).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
 function driveImg(u){ var m = /\/d\/([A-Za-z0-9_-]+)/.exec(u) || /[?&]id=([A-Za-z0-9_-]+)/.exec(u); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w400" : ""; }
 function renderProcess(){
-  var tiers = S.tiers.map(function(x){ return x.tier; }); if (tiers.indexOf(PTIER) < 0) PTIER = tiers[0] || "";
+  var tiers = S.tiers.map(function(x){ return x.tier; }).concat(stepsOf(WOOD).length && S.steps[WOOD] ? [WOOD] : []); if (tiers.indexOf(PTIER) < 0) PTIER = tiers[0] || "";  // V151: + Wood batch
   var proc = (S.process || {})[PTIER] || {}, steps = stepsOf(PTIER), hand = 0, mach = 0;
   steps.forEach(function(x){ var p = proc[x.step]; if (p && p.median) { if (x.kind === "machine") mach += p.median; else hand += p.median; } });
   $("proc").innerHTML = '<div class="card"><div class="row noprint" style="justify-content:space-between"><div class="row">' + tiers.map(function(t){ return '<button class="btn ' + (t === PTIER ? "btn-p" : "btn-s") + '" data-tier="' + esc(t) + '">' + esc(t) + '</button>'; }).join("") +
-    '</div><button class="btn btn-s" id="pPrint">Print / save as PDF</button></div>' +
-    '<h2 style="margin-top:12px">Process: ' + esc(PTIER) + ' map</h2><div class="note">Usual time: ' + Math.round(hand) + ' min hands-on, ' + Math.round(mach) + ' min CNC (medians of the last 10 runs). Written from what the people timed and noted.</div>' +
+    '</div><div class="row"><button class="btn btn-p" id="pPdf"' + (navigator.onLine ? "" : " disabled") + '>Make instruction PDF</button><button class="btn btn-s" id="pPrint">Print this page</button></div></div>' +  // V151
+    '<div id="pPdfOut" class="noprint"></div>' +
+    '<h2 style="margin-top:12px">Process: ' + esc(PTIER) + (PTIER === WOOD ? '' : ' map') + '</h2><div class="note">Usual time: ' + Math.round(hand) + ' min hands-on, ' + Math.round(mach) + ' min CNC (medians of the last 10 runs). Written from what the people timed and noted.</div>' +
     steps.map(function(x, i){ var p = proc[x.step] || { notes: [], photos: [], settings: {} };
       var set = Object.keys(p.settings || {}).filter(function(k){ return String(p.settings[k]).trim(); });
       return '<div class="step"><h3>' + (i + 1) + '. ' + esc(x.step) + ' <span class="chip ' + (x.kind === "machine" ? "c-wood" : "c-green") + '">' + (x.kind === "machine" ? "CNC" : "hands-on") + '</span>' +
@@ -336,6 +428,11 @@ function renderProcess(){
     '<div class="note noprint" style="margin-top:10px">The steps and their standard settings are in the sheet Map_Steps (owners). The notes and photos come from the timers.</div></div>';
   [].forEach.call($("proc").querySelectorAll("[data-tier]"), function(b){ b.onclick = function(){ PTIER = b.dataset.tier; ls.set("mlTier", PTIER); renderProcess(); }; });
   $("pPrint").onclick = function(){ window.print(); };
+  $("pPdf").onclick = function(){  // V151: the instruction PDF (steps, settings, notes, photos) made in Shop Hub, kept in Drive
+    busy(post({ action: "pdf", process: PTIER })).then(function(r){
+      $("pPdfOut").innerHTML = '<div class="alert a-amber" style="background:var(--green-soft);color:var(--green)">Ready: <a href="' + esc(r.url) + '" target="_blank" rel="noopener"><b>' + esc(r.name) + '</b></a> - open it and print (Ctrl+P). It is also kept in Drive > Map notebook instructions.</div>';
+    });
+  };
 }
 function renderLog(q){
   var rec = ls.get("mlRecent", []);
