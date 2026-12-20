@@ -43,6 +43,8 @@
   .thumbs img{width:96px;height:72px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
   .thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:22px;height:22px;background:#0009;color:#fff;cursor:pointer}
   .note{font-size:13px;color:var(--muted)}
+  label.pick{display:inline-flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 12px;margin:0;cursor:pointer}
+  label.pick input{width:auto;margin:0}  /* V150.4: batch ticks */
   .alert{border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}.a-red{background:var(--red-soft);color:var(--red)}.a-amber{background:var(--amber-soft);color:var(--amber)}
   table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}th{font-size:12px;color:var(--muted)}
   .step{border-top:1px solid var(--line);padding:12px 0}.step:first-child{border-top:0}
@@ -69,7 +71,7 @@
     <ol>
       <li><b>Who works</b>: press your name at the top. Each person has their own timer; a green dot shows whose timer runs.<img class="shot" src="help/who.png" alt="Who works and the tabs" loading="lazy"></li>
       <li><b>New map</b> (needs internet): choose an order or "No order - for stock", the size and the place, then <b>Start the map</b>. Shop Hub gives the serial number and takes the blank off the stock.<img class="shot" src="help/new-map.png" alt="New map card" loading="lazy"></li>
-      <li><b>Start a step</b>: choose the map, the step and Hands-on or CNC running, then <b>Start timer</b>. Under the step you see how it is usually done and how long it usually takes.<img class="shot" src="help/start-step.png" alt="Start a step card" loading="lazy"></li>
+      <li><b>Start a step</b>: choose the map, the step and Hands-on or CNC running, then <b>Start timer</b>. Under the step you see how it is usually done and how long it usually takes. <b>A batch</b> (one step on several maps at once, e.g. finish coats on the whole batch): choose one map and tick the others under <b>Several maps at once</b> - one timer, the time is split between the maps by size.<img class="shot" src="help/start-step.png" alt="Start a step card" loading="lazy"></li>
       <li>While you work: write in <b>What I am doing</b> exactly what you do and how, fill the settings you used (bit, feed, RPM, stepover, depth, grit), add photos. <b>Pause</b> for a break.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
       <li><b>Stop and save</b> when the step is done. Choose <b>Must be redone</b> in Result if it went wrong. The step goes to Shop Hub at once, or later when the internet is back.</li>
       <li>Repeat 3 to 5 for every step. CNC running = machine time: start it when the CNC starts and stop it when it ends.</li>
@@ -172,11 +174,11 @@ function saveTimers(){ ls.set("mlTimers", TIMERS); }
 function stepsOf(tier){ return (S && S.steps && (S.steps[tier] || S.steps[Object.keys(S.steps)[0]])) || []; }
 function timerStart(){
   if (!ME) return;
-  var serial = $("wMap").value, map = (S.maps || []).filter(function(m){ return m.serial === serial; })[0], tier = map ? map.tier : $("wTier").value;
+  var serials = curSerials(), serial = serials[0] || "", map = (S.maps || []).filter(function(m){ return m.serial === serial; })[0], tier = map ? map.tier : $("wTier").value;  // V150.4: a batch = several maps
   var step = $("wStep").value === "__other" ? $("wOther").value.trim() : $("wStep").value;
   if (!tier) return toastErr(new Error("Choose the size."));
   if (!step) return toastErr(new Error("Choose or type the step."));
-  TIMERS[ME] = { serial: serial, tier: tier, step: step, kind: $("wKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
+  TIMERS[ME] = { serial: serial, serials: serials, tier: tier, step: step, kind: $("wKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
   saveTimers(); DRAFT[ME] = []; dDel(ME).catch(function(){}); render();
 }
 function timerPause(){ var t = TIMERS[ME], now = Date.now(); if (!t) return; if (t.pauseAt) { t.paused += now - t.pauseAt; t.pauseAt = 0; } else t.pauseAt = now; saveTimers(); render(); }
@@ -187,7 +189,7 @@ function timerKeep(){  // the typed note and settings stay when the page reloads
 function timerStop(){
   var t = TIMERS[ME]; if (!t) return; timerKeep();
   var now = Date.now(), m = Math.round(mins(t, now) * 10) / 10;
-  var rec = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 8), person: ME, serial: t.serial, tier: t.tier, step: t.step, kind: t.kind,
+  var rec = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 8), person: ME, serial: t.serial, serials: t.serials || (t.serial ? [t.serial] : []), tier: t.tier, step: t.step, kind: t.kind,
               start: new Date(t.start).toISOString(), end: new Date(now).toISOString(), minutes: m, note: t.note, settings: t.settings, result: t.result, photos: DRAFT[ME] || [] };
   qPut(rec).then(function(){ delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; return dDel(ME); }).then(function(){ render(); sync(); }, toastErr);
 }
@@ -245,7 +247,7 @@ function renderWork(){
   if (!ME) { $("work").innerHTML = '<div class="card"><div class="note">Choose who works (above).</div></div>'; return; }
   var t = TIMERS[ME], online = navigator.onLine, maps = S.maps || [], h = '<div class="two"><div>';
   if (t) {
-    var map = t.serial ? "Map #" + t.serial : "No map (test)";
+    var map = t.serials && t.serials.length > 1 ? "Batch: maps #" + t.serials.join(", #") + " (time split by size)" : t.serial ? "Map #" + t.serial : "No map (test)";  // V150.4
     h += '<div class="card"><h2>' + esc(t.step) + ' <span class="chip ' + (t.kind === "machine" ? "c-wood" : "c-green") + '">' + (t.kind === "machine" ? "CNC running" : "hands-on") + '</span></h2>' +
       '<div class="note">' + esc(map) + ' · ' + esc(t.tier) + ' · started ' + new Date(t.start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (t.pauseAt ? ' · <b>paused</b>' : '') + '</div>' +
       '<div class="clock" id="clock" style="margin:12px 0">0:00</div>' +
@@ -261,6 +263,8 @@ function renderWork(){
       '<div id="wTierBox"><label>Size</label><select id="wTier">' + S.tiers.map(function(x){ return '<option>' + esc(x.tier) + '</option>'; }).join("") + '</select></div>' +
       '<div><label>Step</label><select id="wStep"></select></div><div id="wOtherBox" style="display:none"><label>Other step</label><input id="wOther"></div>' +
       '<div><label>Kind</label><select id="wKind"><option value="hand">Hands-on</option><option value="machine">CNC running (machine time)</option></select></div></div>' +
+      (maps.length > 1 ? '<div style="margin-top:10px"><label>Several maps at once (batch): tick every map of the batch - the time is split between them by size</label><div class="row">' +  // V150.4
+        maps.map(function(m){ return '<label class="pick"><input type="checkbox" class="wMulti" value="' + esc(m.serial) + '"> #' + esc(m.serial) + ' · ' + esc(m.tier) + '</label>'; }).join("") + '</div></div>' : '') +
       '<div class="row" style="margin-top:12px"><button class="btn btn-p" id="wGo">Start timer</button></div><div id="wHint" style="margin-top:10px"></div></div>';
   }
   h += '</div><div>';
@@ -283,15 +287,21 @@ function renderWork(){
     $("tPh").onchange = function(){ addPhotos(this, "step"); };
     [].forEach.call(document.querySelectorAll(".thumbs button"), function(b){ b.onclick = function(){ dropPhoto(+b.dataset.i); }; });
   } else {
-    $("wMap").onchange = renderStartHint; $("wTier").onchange = renderStartHint; $("wStep").onchange = stepPicked; $("wGo").onclick = timerStart;
+    $("wMap").onchange = renderStartHint; $("wTier").onchange = renderStartHint;
+    [].forEach.call(document.querySelectorAll(".wMulti"), function(c){ c.onchange = renderStartHint; });  // V150.4
+    $("wStep").onchange = stepPicked; $("wGo").onclick = timerStart;
     renderStartHint();
   }
   $("nGo").onclick = mapStart; $("dGo").onclick = mapDone; $("dPh").onchange = function(){ addPhotos(this, "done"); };
 }
-function curTier(){ var s = $("wMap").value, m = (S.maps || []).filter(function(x){ return x.serial === s; })[0]; return m ? m.tier : $("wTier").value; }
+function curSerials(){  // V150.4: the chosen map + the ticked ones (a batch), each once
+  return [$("wMap").value].concat([].map.call(document.querySelectorAll(".wMulti:checked"), function(c){ return c.value; }))
+    .filter(function(x, i, a){ return x && a.indexOf(x) === i; });
+}
+function curTier(){ var s = curSerials()[0], m = (S.maps || []).filter(function(x){ return x.serial === s; })[0]; return m ? m.tier : $("wTier").value; }
 function renderStartHint(){
   if (!$("wMap")) return;
-  $("wTierBox").style.display = $("wMap").value ? "none" : "";
+  $("wTierBox").style.display = curSerials().length ? "none" : "";
   var tier = curTier(), cur = $("wStep").value;
   $("wStep").innerHTML = stepsOf(tier).map(function(x){ return '<option' + (x.step === cur ? " selected" : "") + '>' + esc(x.step) + '</option>'; }).join("") + '<option value="__other">Other…</option>';
   stepPicked();
@@ -330,7 +340,7 @@ function renderProcess(){
 function renderLog(q){
   var rec = ls.get("mlRecent", []);
   $("log").innerHTML = '<div class="card"><h2>Waiting to be sent (' + q.length + ')</h2>' + (q.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th><th></th></tr>' + q.map(function(r){
-      return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td><td>' + (r.error ? '<span class="chip c-red">' + esc(r.error) + '</span> <button class="btn btn-s" data-del="' + esc(r.id) + '">Remove</button>' : '<span class="note">' + (r.photos || []).length + ' photo(s)</span>') + '</td></tr>'; }).join("") + '</table>'
+      return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serials && r.serials.length > 1 ? "#" + r.serials.join(", #") : r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td><td>' + (r.error ? '<span class="chip c-red">' + esc(r.error) + '</span> <button class="btn btn-s" data-del="' + esc(r.id) + '">Remove</button>' : '<span class="note">' + (r.photos || []).length + ' photo(s)</span>') + '</td></tr>'; }).join("") + '</table>'
     : '<div class="note">Nothing waiting - everything is in Shop Hub.</div>') + '</div>' +
     '<div class="card"><h2>Sent</h2>' + (rec.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th></tr>' + rec.map(function(r){
       return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td></tr>'; }).join("") + '</table>' : '<div class="note">Nothing sent from this PC yet.</div>') + '</div>';
