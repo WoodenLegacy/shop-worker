@@ -1,5 +1,5 @@
 // V150: Map notebook - keeps the page on this PC so it opens without internet. Requests to Shop Hub are not touched.
-var CACHE = "map-notebook-v151-2";  // V151.2: new files to keep
+var CACHE = "map-notebook-v153";  // V153: new page and Help pictures
 var FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png", "./help/who.png", "./help/new-map.png", "./help/start-step.png",
   "./help/timer.png", "./help/finish-map.png", "./help/process.png", "./help/log.png", "./help/mode.png", "./help/wood-start.png",
   "./help/wood-finish.png", "./help/new-map-other.png"];  // V150.2: Help pictures work offline too (V151.2: + the V151.1 ones)

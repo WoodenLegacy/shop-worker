@@ -32,6 +32,7 @@
   textarea{resize:vertical}
   .people button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
   .modebar .btn{flex:1;min-width:240px}  /* V151 */
+  .how{background:var(--wood-soft);border-radius:8px;padding:10px 12px;margin-top:10px}.how:empty{display:none}  /* V153 */
   .people button.on{background:var(--wood);border-color:var(--wood);color:#fff}
   .people button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px}
   .tabs{display:flex;gap:6px;margin:12px 0}
@@ -70,27 +71,29 @@
     <h2>How to use the map notebook</h2>
     <p>The notebook times every step, keeps what you did (notes, settings, photos) and sends it to Shop Hub, where the blanks and maps get their cost. It works without internet and sends everything when the internet is back. Starting a batch or a map, finishing them and the PDF need the internet.</p>
     <h3>1. Who works</h3>
-    <p>Press your name at the top. Each person has their own timer; a green dot shows whose timer runs. Two people on the same step = two timers (two people's time).<img class="shot" src="help/who.png" alt="Who works and the tabs" loading="lazy"></p>
+    <p>Press your name at the top. Each person has two timers: <b>Hands-on</b> and <b>CNC running</b>. While the CNC cuts, press <b>Hands-on: + start a step</b> and time the other work beside it. A green dot shows whose timer runs. Two people on the same step = two timers (two people's time).<img class="shot" src="help/who.png" alt="Who works and the tabs" loading="lazy"></p>
     <h3>2. What are you working on?</h3>
     <p>The first question on Work. <b>Wood batch</b> = rough boards from the store become blanks. <b>Maps</b> = a ready blank becomes a finished map. Wood work is never a map: a map takes a blank off the stock.<img class="shot" src="help/mode.png" alt="Wood batch or Maps" loading="lazy"></p>
     <h3>3. Wood batch: rough boards &rarr; blanks</h3>
     <ol>
       <li><b>Start a new wood batch</b>. It gets a number: WB-001, WB-002...</li>
-      <li><b>Start a step - wood batch</b>: choose the batch and the step, in order: Plane rough boards &rarr; Rip into lamellas &rarr; Glue lamellas &rarr; Plane the glued boards &rarr; Glue panels &rarr; Cut panels into blanks. <b>Start timer</b>.<img class="shot" src="help/wood-start.png" alt="Start a step of a wood batch" loading="lazy"></li>
-      <li>While you work: write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; they show in Process as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
+      <li><b>Start a step - wood batch</b>: choose the batch and the step, in order: Plane rough boards &rarr; Rip into lamellas &rarr; Glue lamellas &rarr; Plane the glued boards &rarr; Glue panels &rarr; Cut panels into blanks. A panel too wide for the planer is flattened on the CNC before the cut: VCarve program &rarr; CNC setup &rarr; Bit setup &rarr; Flatten. <b>Start timer</b>.<img class="shot" src="help/wood-start.png" alt="Start a step of a wood batch" loading="lazy"></li>
+      <li><b>A new kind of work = a new step</b>: fitting a bit, mounting, the program and the cut are timed apart. <b>Save and start next</b> saves this step and starts the next one at once (choose another one in the list if the order is different).</li>
+      <li>While you work: the rules of the step stay on the screen (<b>How it is done</b>). Write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; they show in Process as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
       <li>At the end: <b>Finish a wood batch</b>. Type the boards used and how many blanks of each size came out. A size that is not in the list goes under <b>Other sizes</b>: width and height in inches, the wood, how many (<b>+ Another size</b> for more). The blanks go on the stock with their cost (the boards of their wood + the time, shared by size); the boards come off the stock.<img class="shot" src="help/wood-finish.png" alt="Finish a wood batch with an other size" loading="lazy"></li>
     </ol>
     <h3>4. Maps: a ready blank &rarr; finished map</h3>
     <ol>
       <li><b>New map</b>: an order or "No order - for stock", the size, the place. The card shows how many blanks of that size are in stock; with none it does not start - finish a wood batch first. <b>Start the map</b> gives the serial number (The Memory Guardian-004...) and takes the blank off the stock.<img class="shot" src="help/new-map.png" alt="New map with the blanks in stock" loading="lazy"></li>
       <li>A blank of another size: Size &gt; <b>Other size</b>, then choose the blank. Shop Hub adds the size (sheet CNC_Tiers, "Custom 12x8 walnut"); its price and parts can be filled there later.<img class="shot" src="help/new-map-other.png" alt="New map from a blank of another size" loading="lazy"></li>
-      <li><b>Start a step</b>: choose the map, the step and Hands-on or CNC running, then <b>Start timer</b>. <b>A batch of maps</b> (one step on several maps at once, e.g. finish coats): choose one map and tick the others under <b>Several maps at once</b> - one timer, the time is split between the maps by size. CNC running = machine time: start it when the CNC starts, stop it when it ends.<img class="shot" src="help/start-step.png" alt="Start a step of a map" loading="lazy"></li>
+      <li><b>Start a step</b>: choose the map and the step, then <b>Start timer</b>. The notebook knows if the step is hands-on or CNC running; it asks only for <b>Other&hellip;</b> <b>A batch of maps</b> (one step on several maps at once, e.g. finish coats): choose one map and tick the others under <b>Several maps at once</b> - one timer, the time is split between the maps by size. CNC running = machine time: start it when the CNC starts, stop it when it ends.<img class="shot" src="help/start-step.png" alt="Start a step of a map" loading="lazy"></li>
       <li>Note, settings, photos, <b>Stop and save</b> - as for a wood batch. <b>Must be redone</b> in Result if it went wrong.</li>
       <li><b>Finish a map</b>: the map, Good or Defect (with a note), a photo of the finished map, <b>Finish the map</b>. The parts and the box come off the stock and the map passport gets its cost.<img class="shot" src="help/finish-map.png" alt="Finish a map" loading="lazy"></li>
     </ol>
     <h3>5. Process and the instruction PDF</h3>
     <p>Each size and the Wood batch step by step: the usual minutes, the settings, the last notes and photos. <b>Make instruction PDF</b> makes a PDF with the photos - open it, print it, keep it in the shop. It only shows what was timed and written: the better the notes, the better the instruction.<img class="shot" src="help/process.png" alt="Process of the Wood batch with Make instruction PDF" loading="lazy"></p>
     <h3>6. Log</h3>
+    <p><b>Sent</b> = the last records in Shop Hub. <b>Fix</b> corrects one: another step, fewer minutes (the timer was forgotten), or <b>+ Another step</b> to split one timer into several works. The cost is counted again at once; it needs the internet.</p>
     <p>"Waiting to be sent" = steps not yet in Shop Hub (no internet). A red message = Shop Hub refused it (for example, the person is no longer active in Team): fix the reason, or press <b>Remove</b>. Time from the notebook stays in Shop Hub; it does not go to FreshBooks.<img class="shot" src="help/log.png" alt="Log: a step waiting to be sent" loading="lazy"></p>
     <h3>7. Install on this PC, and an old page</h3>
     <p>Chrome: the install icon at the right end of the address bar (a small screen with a down arrow) &gt; Install. A new version of the notebook can take up to 10 minutes to show: close the notebook and open it again, or press Ctrl+Shift+R. A new link from Shop Hub (CNC maps &gt; Map notebook) stops the old one.</p>
@@ -112,6 +115,11 @@ var SET_FIELDS = [["bit", "Bit"], ["feed", "Feed (in/min)"], ["rpm", "RPM"], ["s
 var MODE = ls.get("mlMode", "maps");  // V151: "wood" = a wood batch (boards -> blanks), "maps" = maps (blank -> finished map)
 var TOKEN = "", S = ls.get("mlState", null), ME = ls.get("mlMe", ""), TAB = "work", PTIER = ls.get("mlTier", ""), SYNCING = false, LASTERR = "", QN = 0, DRAFT = {};
 var TIMERS = ls.get("mlTimers", {});  // person -> running timer (photos live in IndexedDB "drafts")
+// V153: two timers per person - hands-on (key = the name) and CNC running (key = the name + "|cnc"); SIDE = the one on the screen
+var SIDE = ls.get("mlSide", "hand"), STOPPING = false, FIX = null, LOGQ = [];
+function kOf(p, side){ return side === "cnc" ? p + "|cnc" : p; }
+function K(){ return kOf(ME, SIDE); }
+function setSide(side){ SIDE = side; ls.set("mlSide", side); }
 var DFILE = {};  // V152: person -> files of the running timer [{name, data}] (kept in the same "drafts" record)
 (function(){
   var m = /#t=([0-9a-f]{40})/.exec(location.hash || "");
@@ -163,8 +171,18 @@ function sync(){
     }); });
     return chain;
   }).then(function(){ return post({ action: touched ? "recalc" : "state" }); }).then(setState, function(e){ if (!e.offline) LASTERR = e.message; })
-    .then(function(){ SYNCING = false; render(); }, function(){ SYNCING = false; render(); });
+    .then(function(){ SYNCING = false; quietRender(); }, function(){ SYNCING = false; quietRender(); });
 }
+// V153: the sync every 2 minutes does not rebuild the screen while somebody types or has typed something in a form (it was wiped)
+function typing(){
+  var a = document.activeElement;
+  if (a && a.closest && a.closest("#work, #log") && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return true;
+  if (TAB !== "work") return TAB === "log" && !!FIX;
+  return [].some.call(document.querySelectorAll('#work input:not([type="file"])'), function(x){ return !/^tS_/.test(x.id) && (x.type === "checkbox" ? x.checked : x.value !== x.defaultValue); }) ||
+    [].some.call(document.querySelectorAll("#work select"), function(x){  // a chosen map or step went back to "No map" - the time landed on no map
+      var d = [].findIndex.call(x.options, function(o){ return o.defaultSelected; }); return x.selectedIndex > 0 && x.selectedIndex !== d; });
+}
+function quietRender(){ if (typing()) qAll().then(function(l){ QN = l.length; renderNet(); }, renderNet); else render(); }
 function noLink(msg){ $("nolink").style.display = ""; if (msg) { $("nolinkMsg").style.display = ""; $("nolinkMsg").textContent = msg; } }
 function busy(p){ $("busy").style.display = "grid"; return p.then(function(x){ $("busy").style.display = "none"; return x; }, function(e){ $("busy").style.display = "none"; toastErr(e); throw e; }); }
 function toastErr(e){ LASTERR = e && e.message || String(e); renderNet(); }
@@ -191,23 +209,42 @@ function timerStart(){
   var step = $("wStep").value === "__other" ? $("wOther").value.trim() : $("wStep").value;
   if (!tier) return toastErr(new Error("Choose the size."));
   if (!step) return toastErr(new Error("Choose or type the step."));
-  TIMERS[ME] = { serial: serial, serials: serials, tier: tier, step: step, kind: $("wKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
-  saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; dDel(ME).catch(function(){}); render();  // V152: + files
+  if (startTimer({ serial: serial, serials: serials, tier: tier, step: step, kind: $("wKind").value })) render();  // V153: refused = the form stays
 }
-function timerPause(){ var t = TIMERS[ME], now = Date.now(); if (!t) return; if (t.pauseAt) { t.paused += now - t.pauseAt; t.pauseAt = 0; } else t.pauseAt = now; saveTimers(); render(); }
+function busySide(kind, except){  // V153: the timer that is already running for this kind of work
+  var side = kind === "machine" ? "cnc" : "hand", t = side !== except && TIMERS[kOf(ME, side)];
+  if (t) toastErr(new Error((side === "cnc" ? "The CNC timer" : "The hands-on timer") + " is already running (" + t.step + ") - stop it first."));
+  return !!t;
+}
+function startTimer(o){  // V153: one place for maps, wood batch and "Save and start next"; the kind chooses the timer
+  if (busySide(o.kind)) return false;
+  LASTERR = ""; setSide(o.kind === "machine" ? "cnc" : "hand");
+  TIMERS[K()] = Object.assign({ start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" }, o);
+  saveTimers(); DRAFT[K()] = []; DFILE[K()] = []; dDel(K()).catch(function(){});
+  return true;
+}
+function timerPause(){ var t = TIMERS[K()], now = Date.now(); if (!t) return; if (t.pauseAt) { t.paused += now - t.pauseAt; t.pauseAt = 0; } else t.pauseAt = now; saveTimers(); render(); }
 function timerKeep(){  // the typed note and settings stay when the page reloads
-  var t = TIMERS[ME]; if (!t || !$("tNote")) return;
+  var t = TIMERS[K()]; if (!t || !$("tNote")) return;
   t.note = $("tNote").value; t.result = $("tRes").value; SET_FIELDS.forEach(function(f){ t.settings[f[0]] = $("tS_" + f[0]).value; }); saveTimers();
 }
-function timerStop(){
-  var t = TIMERS[ME]; if (!t) return; timerKeep();
+function timerStop(next){  // V153: next = the step to start at once (Save and start next)
+  var k = K(), t = TIMERS[k]; if (!t || STOPPING) return; timerKeep();
+  if (next && busySide(next.kind, SIDE)) return;
+  STOPPING = true;  // V153: a double click saved the step twice
   var now = Date.now(), m = Math.round(mins(t, now) * 10) / 10;
   var rec = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 8), person: ME, batch: t.batch || "", serial: t.serial, serials: t.serials || (t.serial ? [t.serial] : []), tier: t.tier, step: t.step, kind: t.kind,
-              start: new Date(t.start).toISOString(), end: new Date(now).toISOString(), minutes: m, note: t.note, settings: t.settings, result: t.result, photos: DRAFT[ME] || [], files: DFILE[ME] || [] };  // V152: + files
-  qPut(rec).then(function(){ delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; return dDel(ME); }).then(function(){ render(); sync(); }, toastErr);
+              start: new Date(t.start).toISOString(), end: new Date(now).toISOString(), minutes: m, note: t.note, settings: t.settings, result: t.result, photos: DRAFT[k] || [], files: DFILE[k] || [] };  // V152: + files
+  qPut(rec).then(function(){ delete TIMERS[k]; saveTimers(); DRAFT[k] = []; DFILE[k] = []; return dDel(k); }).then(function(){
+    STOPPING = false; if (next) startTimer(next); render(); sync(); }, function(e){ STOPPING = false; toastErr(e); });
 }
-function timerCancel(){ if (!window.confirm("Throw this timer away? Nothing is saved.")) return; delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; dDel(ME).catch(function(){}); render(); }
+function timerNext(){
+  var t = TIMERS[K()], name = $("tNext").value, st = t && stepsOf(t.tier).filter(function(x){ return x.step === name; })[0];
+  if (st) timerStop({ batch: t.batch || "", serial: t.serial, serials: t.serials || [], tier: t.tier, step: st.step, kind: st.kind });
+}
+function timerCancel(){ if (!window.confirm("Throw this timer away? Nothing is saved.")) return; delete TIMERS[K()]; saveTimers(); DRAFT[K()] = []; DFILE[K()] = []; dDel(K()).catch(function(){}); render(); }
 function addPhotos(input, who){
+  var k = K();  // V153: the photo belongs to the timer that was on the screen
   var files = [].slice.call(input.files || []); input.value = "";
   Promise.all(files.map(shrink)).then(function(list){
     if (who === "done") {  // V150.2: the chosen map, quality and note stay when the photo is added (render() rebuilt them empty)
@@ -216,21 +253,22 @@ function addPhotos(input, who){
       ["dMap", "dQ", "dNote"].forEach(function(id, i){ if ($(id) && keep[i]) $(id).value = keep[i]; });
       return;
     }
-    DRAFT[ME] = (DRAFT[ME] || []).concat(list).slice(0, 6); return dPut(ME, DRAFT[ME]).then(render);
+    DRAFT[k] = (DRAFT[k] || []).concat(list).slice(0, 6); return dPut(k, DRAFT[k]).then(render);
   }, toastErr);
 }
-function dropPhoto(i){ (DRAFT[ME] || []).splice(i, 1); dPut(ME, DRAFT[ME]).then(render); }
+function dropPhoto(i){ (DRAFT[K()] || []).splice(i, 1); dPut(K(), DRAFT[K()]).then(render); }
 // V152: files (PDF, drawings, documents, VCarve files) - kept as they are, up to 3, 10 MB each
 var FILE_EXT = /\.(pdf|odg|odt|ods|docx?|xlsx?|txt|csv|png|jpe?g|svg|dxf|crv|crv3d|json)$/i;
 function addFiles(input){
+  var k = K();  // V153
   var files = [].slice.call(input.files || []); input.value = "";
   var bad = files.filter(function(f){ return !FILE_EXT.test(f.name) || f.size > 10 * 1024 * 1024; });
   if (bad.length) toastErr(new Error(bad.map(function(f){ return f.name; }).join(", ") + ": not added - PDF, drawing, document, picture or VCarve file, up to 10 MB."));
   Promise.all(files.filter(function(f){ return bad.indexOf(f) < 0; }).map(function(f){ return new Promise(function(ok, no){
     var fr = new FileReader(); fr.onload = function(){ ok({ name: f.name, data: fr.result }); }; fr.onerror = no; fr.readAsDataURL(f); }); }))
-    .then(function(list){ DFILE[ME] = (DFILE[ME] || []).concat(list).slice(0, 3); return dPut(ME, DRAFT[ME] || []).then(render); }, toastErr);
+    .then(function(list){ DFILE[k] = (DFILE[k] || []).concat(list).slice(0, 3); return dPut(k, DRAFT[k] || []).then(render); }, toastErr);
 }
-function dropFile(i){ (DFILE[ME] || []).splice(i, 1); dPut(ME, DRAFT[ME] || []).then(render); }
+function dropFile(i){ (DFILE[K()] || []).splice(i, 1); dPut(K(), DRAFT[K()] || []).then(render); }
 
 // ---------- start / finish a map (they need the internet: serial numbers and stock)
 var PHOTO_DONE = "";
@@ -261,32 +299,34 @@ function render(){
   if (!S) { $("work").innerHTML = '<div class="card"><div class="note">' + (navigator.onLine ? "Loading from Shop Hub…" : "Connect to the internet once to load the people, maps and steps.") + '</div></div>'; return; }
   if (ME && !S.people.some(function(p){ return p.name === ME; })) ME = "";
   $("people").innerHTML = '<span class="note">Who works:</span>' + S.people.map(function(p){
-    return '<button class="' + (p.name === ME ? "on" : "") + '" data-p="' + esc(p.name) + '">' + esc(p.name) + (TIMERS[p.name] ? '<span class="dot" title="Timer running"></span>' : "") + '</button>'; }).join("");
+    return '<button class="' + (p.name === ME ? "on" : "") + '" data-p="' + esc(p.name) + '">' + esc(p.name) + (TIMERS[p.name] || TIMERS[kOf(p.name, "cnc")] ? '<span class="dot" title="Timer running"></span>' : "") + '</button>'; }).join("");
   [].forEach.call($("people").querySelectorAll("button"), function(b){ b.onclick = function(){ timerKeep(); ME = b.dataset.p; ls.set("mlMe", ME);
-    dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; DFILE[ME] = d && d.files || []; render(); }, function(){ render(); }); }; });  // V152: + files
+    FIX = null; loadDrafts().then(render); }; });  // V153: both timers' photos and files
   document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.t === TAB); });
   if (TAB === "work") renderWork(); else if (TAB === "proc") renderProcess();
 }
 function mapLabel(m){ return "#" + m.serial + " · " + m.tier + (m.design ? " · " + m.design : "") + (m.worker ? " · " + m.worker : ""); }
 function renderWork(){
   if (!ME) { $("work").innerHTML = '<div class="card"><div class="note">Choose who works (above).</div></div>'; return; }
-  var t = TIMERS[ME], online = navigator.onLine, maps = S.maps || [], h = '<div class="two"><div>';
+  var t = TIMERS[K()], online = navigator.onLine, maps = S.maps || [], h = '<div class="two"><div>';
   if (!t) h = '<div class="card modebar"><b>What are you working on?</b><div class="row" style="margin-top:8px">' +  // V151: two jobs, two screens - no map by mistake
     '<button class="btn ' + (MODE === "wood" ? "btn-p" : "btn-s") + '" data-mode="wood">Wood batch: rough boards &rarr; blanks</button>' +
     '<button class="btn ' + (MODE !== "wood" ? "btn-p" : "btn-s") + '" data-mode="maps">Maps: a ready blank &rarr; finished map</button></div></div>' + h;
+  if (TIMERS[kOf(ME, "hand")] || TIMERS[kOf(ME, "cnc")]) h = timerBar() + h;  // V153
   if (t) {
     var map = t.batch ? "Wood batch " + t.batch : t.serials && t.serials.length > 1 ? "Batch: maps #" + t.serials.join(", #") + " (time split by size)" : t.serial ? "Map #" + t.serial : "No map (test)";  // V150.4
     h += '<div class="card"><h2>' + esc(t.step) + ' <span class="chip ' + (t.kind === "machine" ? "c-wood" : "c-green") + '">' + (t.kind === "machine" ? "CNC running" : "hands-on") + '</span></h2>' +
       '<div class="note">' + esc(map) + ' · ' + esc(t.tier) + ' · started ' + new Date(t.start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) + (t.pauseAt ? ' · <b>paused</b>' : '') + '</div>' +
       '<div class="clock" id="clock" style="margin:12px 0">0:00</div>' +
       '<div class="row noprint"><button class="btn btn-s" id="tPause">' + (t.pauseAt ? "Resume" : "Pause") + '</button><button class="btn btn-p" id="tStop">Stop and save</button><button class="btn btn-r" id="tCancel">Throw away</button></div>' +
+      nextBox(t) + '<div class="how">' + hintHtml(t.tier, t.step) + '</div>' +  // V153: the rules stay on the screen while the timer runs
       '<h3>What I am doing</h3><textarea id="tNote" rows="4" placeholder="Exactly what you do and how - this becomes the process for the next person">' + esc(t.note) + '</textarea>' +
       '<h3>Settings</h3><div class="grid">' + SET_FIELDS.map(function(f){ return '<div><label>' + f[1] + '</label><input id="tS_' + f[0] + '" value="' + esc(t.settings[f[0]] || "") + '"></div>'; }).join("") + '</div>' +
       '<div class="grid" style="margin-top:10px"><div><label>Result</label><select id="tRes"><option value="ok"' + (t.result !== "redo" ? " selected" : "") + '>OK</option><option value="redo"' + (t.result === "redo" ? " selected" : "") + '>Must be redone</option></select></div>' +
       '<div><label>Photos (up to 6)</label><input type="file" accept="image/*" capture="environment" multiple id="tPh"></div>' +
       '<div><label>Files: PDF, drawing, document (up to 3)</label><input type="file" multiple id="tFi"></div></div>' +  // V152
-      ((DFILE[ME] || []).length ? '<div class="row" style="margin-top:6px">' + DFILE[ME].map(function(f, i){ return '<span class="chip c-wood">&#128206; ' + esc(f.name) + ' <button class="btn btn-s" data-fi="' + i + '" title="Remove">×</button></span>'; }).join("") + '</div>' : '') +
-      '<div class="thumbs">' + (DRAFT[ME] || []).map(function(p, i){ return '<div><img src="' + p + '" alt="Photo ' + (i + 1) + '"><button data-i="' + i + '" title="Remove">×</button></div>'; }).join("") + '</div></div>';
+      ((DFILE[K()] || []).length ? '<div class="row" style="margin-top:6px">' + DFILE[K()].map(function(f, i){ return '<span class="chip c-wood">&#128206; ' + esc(f.name) + ' <button class="btn btn-s" data-fi="' + i + '" title="Remove">×</button></span>'; }).join("") + '</div>' : '') +
+      '<div class="thumbs">' + (DRAFT[K()] || []).map(function(p, i){ return '<div><img src="' + p + '" alt="Photo ' + (i + 1) + '"><button data-i="' + i + '" title="Remove">×</button></div>'; }).join("") + '</div></div>';
   } else if (MODE === "wood") {
     h += woodStartCard();  // V151
   } else {
@@ -294,7 +334,7 @@ function renderWork(){
       '<div><label>Map</label><select id="wMap"><option value="">No map (test / learning)</option>' + maps.map(function(m){ return '<option value="' + esc(m.serial) + '">' + esc(mapLabel(m)) + '</option>'; }).join("") + '</select></div>' +
       '<div id="wTierBox"><label>Size</label><select id="wTier">' + S.tiers.map(function(x){ return '<option>' + esc(x.tier) + '</option>'; }).join("") + '</select></div>' +
       '<div><label>Step</label><select id="wStep"></select></div><div id="wOtherBox" style="display:none"><label>Other step</label><input id="wOther"></div>' +
-      '<div><label>Kind</label><select id="wKind"><option value="hand">Hands-on</option><option value="machine">CNC running (machine time)</option></select></div></div>' +
+      '<div id="wKindBox"><label>Kind</label><select id="wKind"><option value="hand">Hands-on</option><option value="machine">CNC running (machine time)</option></select></div></div>' +
       (maps.length > 1 ? '<div style="margin-top:10px"><label>Several maps at once (batch): tick every map of the batch - the time is split between them by size</label><div class="row">' +  // V150.4
         maps.map(function(m){ return '<label class="pick"><input type="checkbox" class="wMulti" value="' + esc(m.serial) + '"> #' + esc(m.serial) + ' · ' + esc(m.tier) + '</label>'; }).join("") + '</div></div>' : '') +
       '<div class="row" style="margin-top:12px"><button class="btn btn-p" id="wGo">Start timer</button></div><div id="wHint" style="margin-top:10px"></div></div>';
@@ -320,7 +360,7 @@ function renderWork(){
   $("work").innerHTML = h;
   if (t) {
     tick();
-    $("tPause").onclick = timerPause; $("tStop").onclick = timerStop; $("tCancel").onclick = timerCancel;
+    $("tPause").onclick = timerPause; $("tStop").onclick = function(){ timerStop(); }; if ($("tNextGo")) $("tNextGo").onclick = timerNext; $("tCancel").onclick = timerCancel;
     $("tNote").oninput = timerKeep; $("tRes").onchange = timerKeep; SET_FIELDS.forEach(function(f){ $("tS_" + f[0]).oninput = timerKeep; });
     $("tPh").onchange = function(){ addPhotos(this, "step"); };
     $("tFi").onchange = function(){ addFiles(this); };  // V152
@@ -334,6 +374,7 @@ function renderWork(){
     $("wStep").onchange = stepPicked; $("wGo").onclick = timerStart;
     renderStartHint();
   }
+  [].forEach.call(document.querySelectorAll("[data-side]"), function(b){ b.onclick = function(){ timerKeep(); setSide(b.dataset.side); render(); }; });  // V153
   [].forEach.call(document.querySelectorAll("[data-mode]"), function(b){ b.onclick = function(){ MODE = b.dataset.mode; ls.set("mlMode", MODE); render(); }; });  // V151
   if ($("nGo")) {
     $("nGo").onclick = mapStart; $("dGo").onclick = mapDone; $("dPh").onchange = function(){ addPhotos(this, "done"); };
@@ -375,16 +416,15 @@ function woodStartCard(){
     '<div class="grid"><div><label>Wood batch</label><select id="wbId">' + bs.map(function(b){ return '<option value="' + esc(b.id) + '">' + esc(b.id + " · " + b.worker + " · " + b.started) + '</option>'; }).join("") + '</select></div>' +
     '<div><label>Step</label><select id="wbStep">' + stepsOf(WOOD).map(function(x){ return '<option>' + esc(x.step) + '</option>'; }).join("") + '<option value="__other">Other…</option></select></div>' +
     '<div id="wbOtherBox" style="display:none"><label>Other step</label><input id="wbOther"></div>' +
-    '<div><label>Kind</label><select id="wbKind"><option value="hand">Hands-on</option><option value="machine">CNC running (machine time)</option></select></div></div>' +
+    '<div id="wbKindBox"><label>Kind</label><select id="wbKind"><option value="hand">Hands-on</option><option value="machine">CNC running (machine time)</option></select></div></div>' +
     '<div class="row" style="margin-top:12px"><button class="btn btn-p" id="wbGo"' + (bs.length ? "" : " disabled") + '>Start timer</button></div><div id="wbHint" style="margin-top:10px"></div></div>';
 }
 function woodHint(){
-  var name = $("wbStep").value, st = stepsOf(WOOD).filter(function(x){ return x.step === name; })[0], p = ((S.process || {})[WOOD] || {})[name];
+  var name = $("wbStep").value, st = stepsOf(WOOD).filter(function(x){ return x.step === name; })[0];
   $("wbOtherBox").style.display = name === "__other" ? "" : "none";
+  $("wbKindBox").style.display = st ? "none" : "";  // V153: the kind comes with the step; asked only for Other
   if (st) $("wbKind").value = st.kind;
-  $("wbHint").innerHTML = !st ? "" : '<div class="note"><b>How it is done</b>' + (p && p.median ? ' · usually ' + p.median + ' min' : ' · not timed yet') + '</div>' +
-    (st.standard ? '<div>' + esc(st.standard) + '</div>' : '') + (st.checklist ? '<div class="note">Check: ' + esc(st.checklist) + '</div>' : '') +
-    (p && p.notes.length ? '<div style="margin-top:4px">' + esc(p.notes[0].note) + ' <span class="note">— ' + esc(p.notes[0].person) + ', ' + esc(p.notes[0].date) + '</span></div>' : '');
+  $("wbHint").innerHTML = hintHtml(WOOD, name);
 }
 function woodBind(){
   $("wbStep").onchange = woodHint; woodHint();
@@ -392,8 +432,7 @@ function woodBind(){
     var id = $("wbId").value, step = $("wbStep").value === "__other" ? $("wbOther").value.trim() : $("wbStep").value;
     if (!id) return toastErr(new Error("Start a wood batch first."));
     if (!step) return toastErr(new Error("Choose or type the step."));
-    TIMERS[ME] = { batch: id, serial: "", serials: [], tier: WOOD, step: step, kind: $("wbKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
-    saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; dDel(ME).catch(function(){}); render();  // V152: + files
+    if (startTimer({ batch: id, serial: "", serials: [], tier: WOOD, step: step, kind: $("wbKind").value })) render();  // V153
   };
 }
 function woodCards(online){
@@ -446,14 +485,34 @@ function renderStartHint(){
 function stepPicked(){
   var tier = curTier(), name = $("wStep").value, st = stepsOf(tier).filter(function(x){ return x.step === name; })[0];
   $("wOtherBox").style.display = name === "__other" ? "" : "none";
+  $("wKindBox").style.display = st ? "none" : "";  // V153
   if (st) $("wKind").value = st.kind;
-  var p = ((S.process || {})[tier] || {})[name];
-  $("wHint").innerHTML = !st ? "" : '<div class="note"><b>How it is done</b>' + (p && p.median ? ' · usually ' + p.median + ' min (' + p.runs + (p.runs === 1 ? ' run)' : ' runs)') : ' · not timed yet') + '</div>' +
+  $("wHint").innerHTML = hintHtml(tier, name);
+}
+function hintHtml(tier, name){  // V153: one hint for maps, wood batch and the running timer
+  var st = stepsOf(tier).filter(function(x){ return x.step === name; })[0], p = ((S.process || {})[tier] || {})[name];
+  return !st ? "" : '<div class="note"><b>How it is done</b> · ' + (st.kind === "machine" ? "CNC running" : "hands-on") + (p && p.median ? ' · usually ' + p.median + ' min (' + p.runs + (p.runs === 1 ? ' run)' : ' runs)') : ' · not timed yet') + '</div>' +
     (st.standard ? '<div>' + esc(st.standard) + '</div>' : '') + (st.checklist ? '<div class="note">Check: ' + esc(st.checklist) + '</div>' : '') +
     (p && p.notes.length ? '<div style="margin-top:4px">' + esc(p.notes[0].note) + ' <span class="note">— ' + esc(p.notes[0].person) + ', ' + esc(p.notes[0].date) + '</span></div>' : '');
 }
-function tick(){ var t = TIMERS[ME]; if (!t || !$("clock")) return; var m = mins(t, Date.now()), s = Math.floor(m * 60);
-  $("clock").textContent = Math.floor(s / 3600) + ":" + ("0" + Math.floor(s / 60) % 60).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
+function nextBox(t){  // V153: the next step of the same map / batch; another one can be chosen
+  var list = stepsOf(t.tier), i = list.map(function(x){ return x.step; }).indexOf(t.step);
+  if (!list.length) return "";
+  var next = i >= 0 && i < list.length - 1 ? list[i + 1].step : "";
+  return '<div class="row noprint" style="margin-top:10px"><button class="btn btn-p" id="tNextGo"' + (next ? "" : " disabled") + '>Save and start next:</button><select id="tNext" style="flex:1;min-width:220px" onchange="document.getElementById(\'tNextGo\').disabled = !this.value">' +
+    (next ? "" : '<option value="">Choose the next step</option>') + list.map(function(x){ return '<option' + (x.step === next ? " selected" : "") + '>' + esc(x.step) + '</option>'; }).join("") + '</select></div>';
+}
+function clockText(t){ var s = Math.floor(mins(t, Date.now()) * 60); return Math.floor(s / 3600) + ":" + ("0" + Math.floor(s / 60) % 60).slice(-2) + ":" + ("0" + s % 60).slice(-2); }
+function timerBar(){  // V153: both timers of this person; the free one starts another work beside
+  return '<div class="card modebar"><div class="row">' + ["hand", "cnc"].map(function(side){
+    var t = TIMERS[kOf(ME, side)], name = side === "cnc" ? "CNC running" : "Hands-on";
+    return '<button class="btn ' + (SIDE === side ? "btn-p" : "btn-s") + '" data-side="' + side + '">' + name + ': ' + (t ? esc(t.step) + ' · <span id="bar_' + side + '">' + clockText(t) + '</span>' + (t.pauseAt ? " (paused)" : "") : "+ start a step") + '</button>'; }).join("") + '</div></div>';
+}
+function tick(){
+  if (!ME) return;
+  ["hand", "cnc"].forEach(function(side){ var t = TIMERS[kOf(ME, side)]; if (t && $("bar_" + side)) $("bar_" + side).textContent = clockText(t); });
+  var t = TIMERS[K()]; if (t && $("clock")) $("clock").textContent = clockText(t);
+}
 function driveImg(u){ var m = /\/d\/([A-Za-z0-9_-]+)/.exec(u) || /[?&]id=([A-Za-z0-9_-]+)/.exec(u); return m ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w400" : ""; }
 function renderProcess(){
   var tiers = S.tiers.map(function(x){ return x.tier; }).concat(stepsOf(WOOD).length && S.steps[WOOD] ? [WOOD] : []); if (tiers.indexOf(PTIER) < 0) PTIER = tiers[0] || "";  // V151: + Wood batch
@@ -481,13 +540,51 @@ function renderProcess(){
     });
   };
 }
+// V153: correct a sent record - another step or minutes, or split into several steps (Shop Hub changes Map_Log and Op_Log together)
+function fixOpen(seg){
+  var r = (S.recent || []).filter(function(x){ return x.seg === seg; })[0]; if (!r) return;
+  FIX = { seg: seg, fid: Math.random().toString(36).slice(2, 10) + "x0", rec: r, parts: [{ step: r.step, kind: r.kind, minutes: r.minutes }] }; renderLog(LOGQ);
+}
+function fixTotal(){ return Math.round(FIX.parts.reduce(function(a, p){ return a + (+p.minutes || 0); }, 0) * 10) / 10; }
+function fixHtml(){
+  var steps = stepsOf(FIX.rec.tier);
+  return '<div class="card" id="fixBox"><h2>Fix: ' + esc(FIX.rec.step) + ', ' + FIX.rec.minutes + ' min (' + esc(FIX.rec.person) + ', ' + esc(new Date(FIX.rec.start).toLocaleString()) + ')</h2>' +
+    '<div class="note">Wrong step? Choose the right one. Several works in one timer? Add a part for each, in the order they were done. The note and photos stay with the old step.</div>' +
+    FIX.parts.map(function(p, i){ var known = steps.some(function(x){ return x.step === p.step; });
+      return '<div class="grid" style="margin-top:8px"><div><label>Step ' + (i + 1) + '</label><select data-fs="' + i + '">' + (known ? "" : '<option value="' + esc(p.step) + '">' + esc(p.step || "Choose") + '</option>') +
+        steps.map(function(x){ return '<option' + (x.step === p.step ? " selected" : "") + '>' + esc(x.step) + '</option>'; }).join("") + '</select></div>' +
+        '<div><label>Kind</label><select data-fk="' + i + '"><option value="hand">Hands-on</option><option value="machine"' + (p.kind === "machine" ? " selected" : "") + '>CNC running</option></select></div>' +
+        '<div><label>Minutes</label><input type="number" min="0.1" step="0.1" data-fm="' + i + '" value="' + esc(p.minutes) + '"></div></div>'; }).join("") +
+    '<div class="note" id="fixSum" style="margin-top:8px"></div><div class="row" style="margin-top:8px"><button class="btn btn-s" id="fixAdd">+ Another step</button>' +
+    '<button class="btn btn-p" id="fixGo"' + (navigator.onLine ? "" : " disabled") + '>Save the correction</button><button class="btn btn-s" id="fixNo">Cancel</button></div></div>';
+}
+function fixSum(){ var t = fixTotal(), d = Math.round((FIX.rec.minutes - t) * 10) / 10; $("fixSum").textContent = "Total " + t + " of " + FIX.rec.minutes + " min" + (d > 0 ? " - " + d + " min will be taken off" : d < 0 ? " - " + (-d) + " min more than was timed" : ""); }
+function fixBind(){
+  var each = function(k, fn){ [].forEach.call($("log").querySelectorAll("[data-" + k + "]"), function(x){ fn(x, FIX.parts[+x.getAttribute("data-" + k)]); }); };
+  each("fs", function(x, p){ x.onchange = function(){ p.step = x.value; var st = stepsOf(FIX.rec.tier).filter(function(y){ return y.step === p.step; })[0]; if (st) p.kind = st.kind; renderLog(LOGQ); }; });
+  each("fk", function(x, p){ x.onchange = function(){ p.kind = x.value; }; });
+  each("fm", function(x, p){ x.oninput = function(){ p.minutes = x.value; fixSum(); }; });
+  fixSum();
+  $("fixAdd").onclick = function(){ if (FIX.parts.length < 6) FIX.parts.push({ step: "", kind: "hand", minutes: "" }); renderLog(LOGQ); };
+  $("fixNo").onclick = function(){ FIX = null; renderLog(LOGQ); };
+  $("fixGo").onclick = function(){
+    if (FIX.parts.some(function(p){ return !p.step || !(+p.minutes > 0); })) return toastErr(new Error("Every part needs a step and its minutes."));
+    busy(post({ action: "fix", person: ME || FIX.rec.person, seg: FIX.seg, fid: FIX.fid, parts: FIX.parts })).then(function(r){ FIX = null; LASTERR = ""; setState(r); render(); }, function(){});
+  };
+}
 function renderLog(q){
+  LOGQ = q; var hub = S && S.recent;  // V153: the sent records come from Shop Hub (every PC), with Fix
   var rec = ls.get("mlRecent", []);
   $("log").innerHTML = '<div class="card"><h2>Waiting to be sent (' + q.length + ')</h2>' + (q.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th><th></th></tr>' + q.map(function(r){
       return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serials && r.serials.length > 1 ? "#" + r.serials.join(", #") : r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td><td>' + (r.error ? '<span class="chip c-red">' + esc(r.error) + '</span> <button class="btn btn-s" data-del="' + esc(r.id) + '">Remove</button>' : '<span class="note">' + (r.photos || []).length + ' photo(s)' + ((r.files || []).length ? ', ' + r.files.length + ' file(s)' : '') + '</span>') + '</td></tr>'; }).join("") + '</table>'
     : '<div class="note">Nothing waiting - everything is in Shop Hub.</div>') + '</div>' +
-    '<div class="card"><h2>Sent</h2>' + (rec.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th></tr>' + rec.map(function(r){
+    (FIX ? fixHtml() : '') +
+    '<div class="card"><h2>Sent</h2>' + (hub ? (hub.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th><th></th></tr>' + hub.map(function(r){
+      return '<tr><td>' + esc(new Date(r.start).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serials.length ? "#" + r.serials.join(", #") : r.tier) + '</td><td>' + esc(r.step) + ' <span class="chip ' + (r.kind === "machine" ? "c-wood" : "c-green") + '">' + (r.kind === "machine" ? "CNC" : "hands-on") + '</span></td><td>' + r.minutes +
+        '</td><td><button class="btn btn-s" data-fix="' + esc(r.seg) + '"' + (navigator.onLine ? "" : " disabled") + '>Fix</button></td></tr>'; }).join("") + '</table>' : '<div class="note">Nothing in Shop Hub yet.</div>') : rec.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th></tr>' + rec.map(function(r){
       return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td></tr>'; }).join("") + '</table>' : '<div class="note">Nothing sent from this PC yet.</div>') + '</div>';
+  [].forEach.call($("log").querySelectorAll("[data-fix]"), function(b){ b.onclick = function(){ fixOpen(b.dataset.fix); $("fixBox").scrollIntoView({ block: "center" }); }; });  // V153
+  if (FIX) fixBind();
   [].forEach.call($("log").querySelectorAll("[data-del]"), function(b){ b.onclick = function(){  // a record Shop Hub refuses for good (e.g. the person is no longer active)
     if (window.confirm("Remove this record? Its time will not reach Shop Hub.")) qDel(b.dataset.del).then(render); }; });
 }
@@ -499,7 +596,18 @@ window.addEventListener("offline", function(){ renderNet(); render(); });
 setInterval(tick, 1000);
 setInterval(function(){ if (navigator.onLine) sync(); }, 120000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
-(ME ? dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; DFILE[ME] = d && d.files || []; }, function(){}) : Promise.resolve()).then(function(){ render(); sync(); });
+function loadDrafts(){  // V153: the photos and files of both timers
+  return !ME ? Promise.resolve() : Promise.all(["hand", "cnc"].map(function(side){ var k = kOf(ME, side);
+    return dGet(k).then(function(d){ DRAFT[k] = d ? d.photos : []; DFILE[k] = d && d.files || []; }, function(){}); }));
+}
+function moveOldTimers(){  // V153: a CNC timer started in the old version goes to the CNC side, with its photos
+  return Promise.all(Object.keys(TIMERS).filter(function(p){ return !/\|cnc$/.test(p) && TIMERS[p].kind === "machine" && !TIMERS[kOf(p, "cnc")]; }).map(function(p){
+    var k = kOf(p, "cnc");
+    return dGet(p).then(function(d){ if (!d) return; DFILE[k] = d.files || []; return dPut(k, d.photos || []).then(function(){ return dDel(p); }); })
+      .then(function(){ TIMERS[k] = TIMERS[p]; delete TIMERS[p]; saveTimers(); if (p === ME) setSide("cnc"); }, function(){});
+  }));
+}
+moveOldTimers().then(loadDrafts).then(function(){ render(); sync(); });
 }
 </script>
 </body>
