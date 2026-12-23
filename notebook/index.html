@@ -32,7 +32,10 @@
   textarea{resize:vertical}
   .people button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
   .modebar .btn{flex:1;min-width:240px}  /* V151 */
-  .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pics>div{width:min(360px,100%)}.pics svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}.pics .pimg{height:200px;width:auto;max-width:260px;margin:0}  /* V154 */
+  .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;justify-content:center}.pics>div{width:min(360px,100%)}.pics svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}.pics .pimg{height:200px;width:auto;max-width:260px;margin:0}  /* V154 */
+  .doc summary{cursor:pointer;font-weight:600;padding:8px 0}.pages{display:flex;flex-direction:column;align-items:center;gap:14px}  /* V155: a PDF as pictures, one A4 sheet each */
+  .pages .sheet{width:210mm;max-width:100%;aspect-ratio:210/297;background:#fff;border:1px solid var(--line);box-shadow:0 1px 6px #0002}.pages .sheet img{display:block;width:100%;height:100%;object-fit:contain}
+  @media print{.doc summary{display:none}.pages{gap:0}.pages .sheet{border:0;box-shadow:none;break-inside:avoid;break-after:page}}
   .how{background:var(--wood-soft);border-radius:8px;padding:10px 12px;margin-top:10px}.how:empty{display:none}  /* V153 */
   .people button.on{background:var(--wood);border-color:var(--wood);color:#fff}
   .people button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px}
@@ -80,7 +83,7 @@
       <li><b>Start a new wood batch</b>. It gets a number: WB-001, WB-002...</li>
       <li><b>Start a step - wood batch</b>: choose the batch and the step, in order: Plane rough boards &rarr; Rip into lamellas &rarr; Glue lamellas &rarr; Plane the glued boards &rarr; Glue panels &rarr; Cut panels into blanks. A panel too wide for the planer is flattened on the CNC before the cut: VCarve program &rarr; CNC setup &rarr; Bit setup &rarr; Flatten. <b>Start timer</b>.<img class="shot" src="help/wood-start.png" alt="Start a step of a wood batch" loading="lazy"></li>
       <li><b>A new kind of work = a new step</b>: fitting a bit, mounting, the program and the cut are timed apart. <b>Save and start next</b> saves this step and starts the next one at once (choose another one in the list if the order is different).</li>
-      <li>While you work: the rules, a drawing and the last photos of the step stay on the screen (<b>How it is done</b>). Write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; they show in Process as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
+      <li>While you work: the rules, a drawing and the last photos of the step stay on the screen (<b>How it is done</b>). Write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; a PDF shows on the step page by page (A4), other files as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
       <li>At the end: <b>Finish a wood batch</b>. Type the boards used and how many blanks of each size came out. A size that is not in the list goes under <b>Other sizes</b>: width and height in inches, the wood, how many (<b>+ Another size</b> for more). The blanks go on the stock with their cost (the boards of their wood + the time, shared by size); the boards come off the stock.<img class="shot" src="help/wood-finish.png" alt="Finish a wood batch with an other size" loading="lazy"></li>
     </ol>
     <h3>4. Maps: a ready blank &rarr; finished map</h3>
@@ -329,6 +332,7 @@ function renderWork(){
       '<div><label>Files: PDF, drawing, document (up to 3)</label><input type="file" multiple id="tFi"></div></div>' +  // V152
       ((DFILE[K()] || []).length ? '<div class="row" style="margin-top:6px">' + DFILE[K()].map(function(f, i){ return '<span class="chip c-wood">&#128206; ' + esc(f.name) + ' <button class="btn btn-s" data-fi="' + i + '" title="Remove">×</button></span>'; }).join("") + '</div>' : '') +
       '<div class="thumbs">' + (DRAFT[K()] || []).map(function(p, i){ return '<div><img src="' + p + '" alt="Photo ' + (i + 1) + '"><button data-i="' + i + '" title="Remove">×</button></div>'; }).join("") + '</div></div>';
+    var doc = docHtml(t.tier, t.step); if (doc) h += '<div class="card">' + doc + '</div>';  // V155
   } else if (MODE === "wood") {
     h += woodStartCard();  // V151
   } else {
@@ -358,8 +362,8 @@ function renderWork(){
     '<label style="margin-top:8px">Note (what went wrong, for a defect)</label><input id="dNote">' + (PHOTO_DONE ? '<div class="thumbs"><img src="' + PHOTO_DONE + '" alt="Finished map"></div>' : '') +
     '<div class="row" style="margin-top:10px"><button class="btn btn-s" id="dGo"' + (online ? "" : " disabled") + '>Finish the map</button></div></div>';
   }
-  h += '</div></div>';
-  $("work").innerHTML = h;
+  h += '<div id="docBox"></div></div></div>';  // V155: the instruction pages of the chosen step, below the forms
+  $("work").innerHTML = h; fillDocs($("work"));
   if (t) {
     tick();
     $("tPause").onclick = timerPause; $("tStop").onclick = function(){ timerStop(); }; if ($("tNextGo")) $("tNextGo").onclick = timerNext; $("tCancel").onclick = timerCancel;
@@ -426,7 +430,7 @@ function woodHint(){
   $("wbOtherBox").style.display = name === "__other" ? "" : "none";
   $("wbKindBox").style.display = st ? "none" : "";  // V153: the kind comes with the step; asked only for Other
   if (st) $("wbKind").value = st.kind;
-  $("wbHint").innerHTML = hintHtml(WOOD, name);
+  $("wbHint").innerHTML = hintHtml(WOOD, name); docBox(WOOD, name);
 }
 function woodBind(){
   $("wbStep").onchange = woodHint; woodHint();
@@ -489,7 +493,7 @@ function stepPicked(){
   $("wOtherBox").style.display = name === "__other" ? "" : "none";
   $("wKindBox").style.display = st ? "none" : "";  // V153
   if (st) $("wKind").value = st.kind;
-  $("wHint").innerHTML = hintHtml(tier, name);
+  $("wHint").innerHTML = hintHtml(tier, name); docBox(tier, name);
 }
 function hintHtml(tier, name){  // V153: one hint for maps, wood batch and the running timer
   var st = stepsOf(tier).filter(function(x){ return x.step === name; })[0], p = ((S.process || {})[tier] || {})[name];
@@ -504,8 +508,60 @@ function picsHtml(tier, name, max){  // V154: the step's drawing + the last phot
     var o = Object.keys(all).filter(function(k){ return k !== WOOD && has(k, f).length; })[0]; return o ? has(o, f) : []; };
   var svg = (window.STEP_PICS || {})[String(name).trim().toLowerCase()] || "";
   var ph = pick("photos").slice(0, max).filter(driveImg).map(function(u){ return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="pimg" src="' + esc(driveImg(u)) + '" alt="Photo" onerror="this.parentNode.remove()"></a>'; }).join("");
-  var fl = max ? pick("files").map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join(" ") : "";
+  var pdf = pick("files").filter(pdfId)[0];
+  var fl = max ? (pdf ? '<button class="btn btn-s" onclick="document.querySelector(\'#work .doc\').scrollIntoView({behavior:\'smooth\'})">Instruction pages &darr;</button> ' : '') + pick("files").filter(function(f){ return !pdfId(f); }).map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join(" ") : "";
   return (svg || ph ? '<div class="pics">' + (svg ? '<div>' + svg + '</div>' : '') + ph + '</div>' : '') + (fl ? '<div class="row" style="margin-top:6px">' + fl + '</div>' : '');
+}
+// V155: the PDF of a step as pictures, page by page. Shop Hub gives the file (it stays private in Drive), pdf.js draws the pages,
+// the pictures are kept on this PC (their own database), so next time they open at once and without internet.
+var PAGES = {}, PAGEP = {};
+function pdfId(f){ var m = /\.pdf$/i.test(f.name) && (/\/d\/([A-Za-z0-9_-]+)/.exec(f.url) || /[?&]id=([A-Za-z0-9_-]+)/.exec(f.url)); return m ? m[1] : ""; }
+function docBox(tier, name){ var h = docHtml(tier, name); $("docBox").innerHTML = h ? '<div class="card">' + h + '</div>' : ""; fillDocs($("docBox")); }
+function docHtml(tier, name){
+  var all = S.process || {}, own = ((all[tier] || {})[name] || {}).files || [];
+  if (!own.length && tier !== WOOD) Object.keys(all).some(function(k){ if (k !== WOOD) own = ((all[k] || {})[name] || {}).files || []; return own.length; });
+  var f = own.filter(pdfId)[0];
+  return f ? '<details class="doc" data-doc="' + esc(pdfId(f)) + '"' + (ls.get("mlDocClosed", false) ? "" : " open") + '><summary>Instruction: ' + esc(f.name.replace(/\.pdf$/i, "")) + '</summary>' +
+    '<div class="row noprint" style="justify-content:center;margin-bottom:8px"><a class="note" href="' + esc(f.url) + '" target="_blank" rel="noopener">Open the PDF in Drive</a><button class="btn btn-s" data-again="1">Load again (the PDF was changed)</button></div><div class="pages"></div></details>' : "";
+}
+function pageDb(mode, fn){ return new Promise(function(ok, no){
+  var r = indexedDB.open("mapPages", 1); r.onupgradeneeded = function(){ r.result.createObjectStore("pages", { keyPath: "id" }); }; r.onerror = function(){ no(r.error); };
+  r.onsuccess = function(){ var d = r.result, tx = d.transaction("pages", mode), q = fn(tx.objectStore("pages")); tx.oncomplete = function(){ d.close(); ok(q && q.result); }; tx.onerror = function(){ d.close(); no(tx.error); }; }; }); }
+function pdfPages(id, again, say){
+  if (PAGES[id] && !again) return Promise.resolve(PAGES[id]);
+  if (PAGEP[id]) return PAGEP[id];
+  var keep = function(blobs){ return PAGES[id] = blobs.map(function(b){ return URL.createObjectURL(b); }); };
+  var p = (again ? Promise.resolve(null) : pageDb("readonly", function(s){ return s.get(id); }).catch(function(){ return null; })).then(function(hit){
+    if (hit && hit.pages.length) return keep(hit.pages);
+    if (!navigator.onLine) throw new Error("needs the internet the first time");
+    say("Loading the instruction from Shop Hub…");
+    return Promise.all([post({ action: "file", id: id }), import("./pdf/pdf.min.js")]).then(function(x){
+      var lib = x[1], bin = atob(x[0].data), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      lib.GlobalWorkerOptions.workerSrc = new URL("./pdf/pdf.worker.min.js", location.href).href;
+      return lib.getDocument({ data: u, isEvalSupported: false }).promise;
+    }).then(function(doc){
+      var out = [], chain = Promise.resolve(), n = Math.min(doc.numPages, 40);
+      for (var i = 1; i <= n; i++) (function(i){ chain = chain.then(function(){ say("Page " + i + " of " + n + "…"); return doc.getPage(i); }).then(function(pg){
+        var v = pg.getViewport({ scale: 1500 / pg.getViewport({ scale: 1 }).width }), c = document.createElement("canvas"); c.width = Math.round(v.width); c.height = Math.round(v.height);
+        return pg.render({ canvasContext: c.getContext("2d"), viewport: v }).promise.then(function(){ return new Promise(function(ok){ c.toBlob(function(b){ out.push(b); ok(); }, "image/jpeg", 0.85); }); }); }); })(i);
+      return chain.then(function(){ return pageDb("readwrite", function(s){ return s.put({ id: id, pages: out }); }).catch(function(){}); }).then(function(){ return keep(out); });
+    });
+  });
+  PAGEP[id] = p; p.then(function(){ delete PAGEP[id]; }, function(){ delete PAGEP[id]; });
+  return p;
+}
+function fillDocs(root){
+  [].forEach.call(root.querySelectorAll("[data-doc]"), function(d){
+    var id = d.dataset.doc, box = d.querySelector(".pages");
+    var show = function(list){ box.innerHTML = list.map(function(u, i){ return '<a class="sheet" href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="Page ' + (i + 1) + ' of ' + list.length + '"></a>'; }).join(""); };
+    var load = function(again){ var say = function(t){ if (!box.querySelector("img")) box.innerHTML = '<div class="note">' + esc(t) + '</div>'; };
+      if (PAGES[id] && !again) return show(PAGES[id]);
+      if (again) box.innerHTML = ""; say("Loading…");
+      pdfPages(id, again, say).then(show, function(e){ box.innerHTML = '<div class="alert a-amber">The pages are not loaded: ' + esc(e.message) + '</div>'; }); };
+    d.ontoggle = function(){ ls.set("mlDocClosed", !d.open); if (d.open && !box.firstChild) load(); };
+    d.querySelector("[data-again]").onclick = function(){ load(true); };
+    if (d.open) load();
+  });
 }
 function nextBox(t){  // V153: the next step of the same map / batch; another one can be chosen
   var list = stepsOf(t.tier), i = list.map(function(x){ return x.step; }).indexOf(t.step);
@@ -542,10 +598,12 @@ function renderProcess(){
         picsHtml(PTIER, x.step, 0) +  // V154: the drawing; the photos and files of the step are below
         (set.length ? '<div class="kv note">' + set.map(function(k){ var f = SET_FIELDS.filter(function(s){ return s[0] === k; })[0]; return '<span><b>' + esc(f ? f[1] : k) + ':</b> ' + esc(p.settings[k]) + '</span>'; }).join("") + '</div>' : '') +
         p.notes.map(function(n){ return '<div style="margin-top:4px">' + esc(n.note) + (n.result === "redo" ? ' <span class="chip c-red">redo</span>' : '') + ' <span class="note">— ' + esc(n.person) + ', ' + esc(n.date) + '</span></div>'; }).join("") +
-        ((p.files || []).length ? '<div class="row" style="margin-top:6px">' + p.files.map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join("") + '</div>' : '') +  // V152: files open in Drive
+        docHtml(PTIER, x.step) +  // V155
+        ((p.files || []).some(function(f){ return !pdfId(f); }) ? '<div class="row" style="margin-top:6px">' + p.files.filter(function(f){ return !pdfId(f); }).map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join("") + '</div>' : '') +  // V152: files open in Drive
         (p.photos.length ? '<div>' + p.photos.map(function(u){ var im = driveImg(u); return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + (im ? '<img class="pimg" src="' + esc(im) + '" alt="Photo" onerror="this.replaceWith(document.createTextNode(\'Photo\'))">' : 'Photo') + '</a>'; }).join("") + '</div>' : '') + '</div>'; }).join("") +
     '<div class="note noprint" style="margin-top:10px">The steps and their standard settings are in the sheet Map_Steps (owners). The notes, photos and files come from the timers.</div></div>';
   [].forEach.call($("proc").querySelectorAll("[data-tier]"), function(b){ b.onclick = function(){ PTIER = b.dataset.tier; ls.set("mlTier", PTIER); renderProcess(); }; });
+  fillDocs($("proc"));  // V155
   $("pPrint").onclick = function(){ window.print(); };
   $("pPdf").onclick = function(){  // V151: the instruction PDF (steps, settings, notes, photos) made in Shop Hub, kept in Drive
     busy(post({ action: "pdf", process: PTIER })).then(function(r){
