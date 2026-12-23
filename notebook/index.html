@@ -77,7 +77,7 @@
     <ol>
       <li><b>Start a new wood batch</b>. It gets a number: WB-001, WB-002...</li>
       <li><b>Start a step - wood batch</b>: choose the batch and the step, in order: Plane rough boards &rarr; Rip into lamellas &rarr; Glue lamellas &rarr; Plane the glued boards &rarr; Glue panels &rarr; Cut panels into blanks. <b>Start timer</b>.<img class="shot" src="help/wood-start.png" alt="Start a step of a wood batch" loading="lazy"></li>
-      <li>While you work: write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
+      <li>While you work: write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; they show in Process as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
       <li>At the end: <b>Finish a wood batch</b>. Type the boards used and how many blanks of each size came out. A size that is not in the list goes under <b>Other sizes</b>: width and height in inches, the wood, how many (<b>+ Another size</b> for more). The blanks go on the stock with their cost (the boards of their wood + the time, shared by size); the boards come off the stock.<img class="shot" src="help/wood-finish.png" alt="Finish a wood batch with an other size" loading="lazy"></li>
     </ol>
     <h3>4. Maps: a ready blank &rarr; finished map</h3>
@@ -112,6 +112,7 @@ var SET_FIELDS = [["bit", "Bit"], ["feed", "Feed (in/min)"], ["rpm", "RPM"], ["s
 var MODE = ls.get("mlMode", "maps");  // V151: "wood" = a wood batch (boards -> blanks), "maps" = maps (blank -> finished map)
 var TOKEN = "", S = ls.get("mlState", null), ME = ls.get("mlMe", ""), TAB = "work", PTIER = ls.get("mlTier", ""), SYNCING = false, LASTERR = "", QN = 0, DRAFT = {};
 var TIMERS = ls.get("mlTimers", {});  // person -> running timer (photos live in IndexedDB "drafts")
+var DFILE = {};  // V152: person -> files of the running timer [{name, data}] (kept in the same "drafts" record)
 (function(){
   var m = /#t=([0-9a-f]{40})/.exec(location.hash || "");
   if (m) { ls.set("mlToken", m[1]); try { history.replaceState(null, "", location.pathname); } catch (e) {} }
@@ -134,7 +135,7 @@ var qAll = function(){ return idb("queue", "readonly", function(s){ return s.get
 var qPut = function(r){ return idb("queue", "readwrite", function(s){ s.put(r); }); };
 var qDel = function(id){ return idb("queue", "readwrite", function(s){ s.delete(id); }); };
 var dGet = function(p){ return idb("drafts", "readonly", function(s){ return s.get(p); }); };
-var dPut = function(p, photos){ return idb("drafts", "readwrite", function(s){ s.put({ person: p, photos: photos }); }); };
+var dPut = function(p, photos){ return idb("drafts", "readwrite", function(s){ s.put({ person: p, photos: photos, files: DFILE[p] || [] }); }); };  // V152: + files
 var dDel = function(p){ return idb("drafts", "readwrite", function(s){ s.delete(p); }); };
 
 // ---------- talking to Shop Hub
@@ -191,7 +192,7 @@ function timerStart(){
   if (!tier) return toastErr(new Error("Choose the size."));
   if (!step) return toastErr(new Error("Choose or type the step."));
   TIMERS[ME] = { serial: serial, serials: serials, tier: tier, step: step, kind: $("wKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
-  saveTimers(); DRAFT[ME] = []; dDel(ME).catch(function(){}); render();
+  saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; dDel(ME).catch(function(){}); render();  // V152: + files
 }
 function timerPause(){ var t = TIMERS[ME], now = Date.now(); if (!t) return; if (t.pauseAt) { t.paused += now - t.pauseAt; t.pauseAt = 0; } else t.pauseAt = now; saveTimers(); render(); }
 function timerKeep(){  // the typed note and settings stay when the page reloads
@@ -202,10 +203,10 @@ function timerStop(){
   var t = TIMERS[ME]; if (!t) return; timerKeep();
   var now = Date.now(), m = Math.round(mins(t, now) * 10) / 10;
   var rec = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 8), person: ME, batch: t.batch || "", serial: t.serial, serials: t.serials || (t.serial ? [t.serial] : []), tier: t.tier, step: t.step, kind: t.kind,
-              start: new Date(t.start).toISOString(), end: new Date(now).toISOString(), minutes: m, note: t.note, settings: t.settings, result: t.result, photos: DRAFT[ME] || [] };
-  qPut(rec).then(function(){ delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; return dDel(ME); }).then(function(){ render(); sync(); }, toastErr);
+              start: new Date(t.start).toISOString(), end: new Date(now).toISOString(), minutes: m, note: t.note, settings: t.settings, result: t.result, photos: DRAFT[ME] || [], files: DFILE[ME] || [] };  // V152: + files
+  qPut(rec).then(function(){ delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; return dDel(ME); }).then(function(){ render(); sync(); }, toastErr);
 }
-function timerCancel(){ if (!window.confirm("Throw this timer away? Nothing is saved.")) return; delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; dDel(ME).catch(function(){}); render(); }
+function timerCancel(){ if (!window.confirm("Throw this timer away? Nothing is saved.")) return; delete TIMERS[ME]; saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; dDel(ME).catch(function(){}); render(); }
 function addPhotos(input, who){
   var files = [].slice.call(input.files || []); input.value = "";
   Promise.all(files.map(shrink)).then(function(list){
@@ -219,6 +220,17 @@ function addPhotos(input, who){
   }, toastErr);
 }
 function dropPhoto(i){ (DRAFT[ME] || []).splice(i, 1); dPut(ME, DRAFT[ME]).then(render); }
+// V152: files (PDF, drawings, documents, VCarve files) - kept as they are, up to 3, 10 MB each
+var FILE_EXT = /\.(pdf|odg|odt|ods|docx?|xlsx?|txt|csv|png|jpe?g|svg|dxf|crv|crv3d|json)$/i;
+function addFiles(input){
+  var files = [].slice.call(input.files || []); input.value = "";
+  var bad = files.filter(function(f){ return !FILE_EXT.test(f.name) || f.size > 10 * 1024 * 1024; });
+  if (bad.length) toastErr(new Error(bad.map(function(f){ return f.name; }).join(", ") + ": not added - PDF, drawing, document, picture or VCarve file, up to 10 MB."));
+  Promise.all(files.filter(function(f){ return bad.indexOf(f) < 0; }).map(function(f){ return new Promise(function(ok, no){
+    var fr = new FileReader(); fr.onload = function(){ ok({ name: f.name, data: fr.result }); }; fr.onerror = no; fr.readAsDataURL(f); }); }))
+    .then(function(list){ DFILE[ME] = (DFILE[ME] || []).concat(list).slice(0, 3); return dPut(ME, DRAFT[ME] || []).then(render); }, toastErr);
+}
+function dropFile(i){ (DFILE[ME] || []).splice(i, 1); dPut(ME, DRAFT[ME] || []).then(render); }
 
 // ---------- start / finish a map (they need the internet: serial numbers and stock)
 var PHOTO_DONE = "";
@@ -251,7 +263,7 @@ function render(){
   $("people").innerHTML = '<span class="note">Who works:</span>' + S.people.map(function(p){
     return '<button class="' + (p.name === ME ? "on" : "") + '" data-p="' + esc(p.name) + '">' + esc(p.name) + (TIMERS[p.name] ? '<span class="dot" title="Timer running"></span>' : "") + '</button>'; }).join("");
   [].forEach.call($("people").querySelectorAll("button"), function(b){ b.onclick = function(){ timerKeep(); ME = b.dataset.p; ls.set("mlMe", ME);
-    dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; render(); }, function(){ render(); }); }; });
+    dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; DFILE[ME] = d && d.files || []; render(); }, function(){ render(); }); }; });  // V152: + files
   document.querySelectorAll(".tabs button").forEach(function(b){ b.classList.toggle("on", b.dataset.t === TAB); });
   if (TAB === "work") renderWork(); else if (TAB === "proc") renderProcess();
 }
@@ -271,7 +283,9 @@ function renderWork(){
       '<h3>What I am doing</h3><textarea id="tNote" rows="4" placeholder="Exactly what you do and how - this becomes the process for the next person">' + esc(t.note) + '</textarea>' +
       '<h3>Settings</h3><div class="grid">' + SET_FIELDS.map(function(f){ return '<div><label>' + f[1] + '</label><input id="tS_' + f[0] + '" value="' + esc(t.settings[f[0]] || "") + '"></div>'; }).join("") + '</div>' +
       '<div class="grid" style="margin-top:10px"><div><label>Result</label><select id="tRes"><option value="ok"' + (t.result !== "redo" ? " selected" : "") + '>OK</option><option value="redo"' + (t.result === "redo" ? " selected" : "") + '>Must be redone</option></select></div>' +
-      '<div><label>Photos (up to 6)</label><input type="file" accept="image/*" capture="environment" multiple id="tPh"></div></div>' +
+      '<div><label>Photos (up to 6)</label><input type="file" accept="image/*" capture="environment" multiple id="tPh"></div>' +
+      '<div><label>Files: PDF, drawing, document (up to 3)</label><input type="file" multiple id="tFi"></div></div>' +  // V152
+      ((DFILE[ME] || []).length ? '<div class="row" style="margin-top:6px">' + DFILE[ME].map(function(f, i){ return '<span class="chip c-wood">&#128206; ' + esc(f.name) + ' <button class="btn btn-s" data-fi="' + i + '" title="Remove">×</button></span>'; }).join("") + '</div>' : '') +
       '<div class="thumbs">' + (DRAFT[ME] || []).map(function(p, i){ return '<div><img src="' + p + '" alt="Photo ' + (i + 1) + '"><button data-i="' + i + '" title="Remove">×</button></div>'; }).join("") + '</div></div>';
   } else if (MODE === "wood") {
     h += woodStartCard();  // V151
@@ -309,6 +323,8 @@ function renderWork(){
     $("tPause").onclick = timerPause; $("tStop").onclick = timerStop; $("tCancel").onclick = timerCancel;
     $("tNote").oninput = timerKeep; $("tRes").onchange = timerKeep; SET_FIELDS.forEach(function(f){ $("tS_" + f[0]).oninput = timerKeep; });
     $("tPh").onchange = function(){ addPhotos(this, "step"); };
+    $("tFi").onchange = function(){ addFiles(this); };  // V152
+    [].forEach.call(document.querySelectorAll("[data-fi]"), function(b){ b.onclick = function(){ dropFile(+b.dataset.fi); }; });
     [].forEach.call(document.querySelectorAll(".thumbs button"), function(b){ b.onclick = function(){ dropPhoto(+b.dataset.i); }; });
   } else if (MODE === "wood") {
     woodBind();  // V151
@@ -377,7 +393,7 @@ function woodBind(){
     if (!id) return toastErr(new Error("Start a wood batch first."));
     if (!step) return toastErr(new Error("Choose or type the step."));
     TIMERS[ME] = { batch: id, serial: "", serials: [], tier: WOOD, step: step, kind: $("wbKind").value, start: Date.now(), paused: 0, pauseAt: 0, note: "", settings: {}, result: "ok" };
-    saveTimers(); DRAFT[ME] = []; dDel(ME).catch(function(){}); render();
+    saveTimers(); DRAFT[ME] = []; DFILE[ME] = []; dDel(ME).catch(function(){}); render();  // V152: + files
   };
 }
 function woodCards(online){
@@ -447,15 +463,16 @@ function renderProcess(){
     '</div><div class="row"><button class="btn btn-p" id="pPdf"' + (navigator.onLine ? "" : " disabled") + '>Make instruction PDF</button><button class="btn btn-s" id="pPrint">Print this page</button></div></div>' +  // V151
     '<div id="pPdfOut" class="noprint"></div>' +
     '<h2 style="margin-top:12px">Process: ' + esc(PTIER) + (PTIER === WOOD ? '' : ' map') + '</h2><div class="note">Usual time: ' + Math.round(hand) + ' min hands-on, ' + Math.round(mach) + ' min CNC (medians of the last 10 runs). Written from what the people timed and noted.</div>' +
-    steps.map(function(x, i){ var p = proc[x.step] || { notes: [], photos: [], settings: {} };
+    steps.map(function(x, i){ var p = proc[x.step] || { notes: [], photos: [], settings: {}, files: [] };
       var set = Object.keys(p.settings || {}).filter(function(k){ return String(p.settings[k]).trim(); });
       return '<div class="step"><h3>' + (i + 1) + '. ' + esc(x.step) + ' <span class="chip ' + (x.kind === "machine" ? "c-wood" : "c-green") + '">' + (x.kind === "machine" ? "CNC" : "hands-on") + '</span>' +
         ' <span class="note">' + (p.median ? p.median + ' min usually · ' + p.runs + (p.runs === 1 ? ' run' : ' runs') : 'not timed yet') + '</span></h3>' +
         (x.standard ? '<div>' + esc(x.standard) + '</div>' : '') + (x.checklist ? '<div class="note">Check: ' + esc(x.checklist) + '</div>' : '') +
         (set.length ? '<div class="kv note">' + set.map(function(k){ var f = SET_FIELDS.filter(function(s){ return s[0] === k; })[0]; return '<span><b>' + esc(f ? f[1] : k) + ':</b> ' + esc(p.settings[k]) + '</span>'; }).join("") + '</div>' : '') +
         p.notes.map(function(n){ return '<div style="margin-top:4px">' + esc(n.note) + (n.result === "redo" ? ' <span class="chip c-red">redo</span>' : '') + ' <span class="note">— ' + esc(n.person) + ', ' + esc(n.date) + '</span></div>'; }).join("") +
+        ((p.files || []).length ? '<div class="row" style="margin-top:6px">' + p.files.map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join("") + '</div>' : '') +  // V152: files open in Drive
         (p.photos.length ? '<div>' + p.photos.map(function(u){ var im = driveImg(u); return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + (im ? '<img class="pimg" src="' + esc(im) + '" alt="Photo" onerror="this.replaceWith(document.createTextNode(\'Photo\'))">' : 'Photo') + '</a>'; }).join("") + '</div>' : '') + '</div>'; }).join("") +
-    '<div class="note noprint" style="margin-top:10px">The steps and their standard settings are in the sheet Map_Steps (owners). The notes and photos come from the timers.</div></div>';
+    '<div class="note noprint" style="margin-top:10px">The steps and their standard settings are in the sheet Map_Steps (owners). The notes, photos and files come from the timers.</div></div>';
   [].forEach.call($("proc").querySelectorAll("[data-tier]"), function(b){ b.onclick = function(){ PTIER = b.dataset.tier; ls.set("mlTier", PTIER); renderProcess(); }; });
   $("pPrint").onclick = function(){ window.print(); };
   $("pPdf").onclick = function(){  // V151: the instruction PDF (steps, settings, notes, photos) made in Shop Hub, kept in Drive
@@ -467,7 +484,7 @@ function renderProcess(){
 function renderLog(q){
   var rec = ls.get("mlRecent", []);
   $("log").innerHTML = '<div class="card"><h2>Waiting to be sent (' + q.length + ')</h2>' + (q.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th><th></th></tr>' + q.map(function(r){
-      return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serials && r.serials.length > 1 ? "#" + r.serials.join(", #") : r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td><td>' + (r.error ? '<span class="chip c-red">' + esc(r.error) + '</span> <button class="btn btn-s" data-del="' + esc(r.id) + '">Remove</button>' : '<span class="note">' + (r.photos || []).length + ' photo(s)</span>') + '</td></tr>'; }).join("") + '</table>'
+      return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serials && r.serials.length > 1 ? "#" + r.serials.join(", #") : r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td><td>' + (r.error ? '<span class="chip c-red">' + esc(r.error) + '</span> <button class="btn btn-s" data-del="' + esc(r.id) + '">Remove</button>' : '<span class="note">' + (r.photos || []).length + ' photo(s)' + ((r.files || []).length ? ', ' + r.files.length + ' file(s)' : '') + '</span>') + '</td></tr>'; }).join("") + '</table>'
     : '<div class="note">Nothing waiting - everything is in Shop Hub.</div>') + '</div>' +
     '<div class="card"><h2>Sent</h2>' + (rec.length ? '<table><tr><th>When</th><th>Who</th><th>Map</th><th>Step</th><th>Min</th></tr>' + rec.map(function(r){
       return '<tr><td>' + esc(new Date(r.end).toLocaleString()) + '</td><td>' + esc(r.person) + '</td><td>' + esc(r.serial ? "#" + r.serial : r.tier) + '</td><td>' + esc(r.step) + '</td><td>' + r.minutes + '</td></tr>'; }).join("") + '</table>' : '<div class="note">Nothing sent from this PC yet.</div>') + '</div>';
@@ -482,7 +499,7 @@ window.addEventListener("offline", function(){ renderNet(); render(); });
 setInterval(tick, 1000);
 setInterval(function(){ if (navigator.onLine) sync(); }, 120000);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});
-(ME ? dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; }, function(){}) : Promise.resolve()).then(function(){ render(); sync(); });
+(ME ? dGet(ME).then(function(d){ DRAFT[ME] = d ? d.photos : []; DFILE[ME] = d && d.files || []; }, function(){}) : Promise.resolve()).then(function(){ render(); sync(); });
 }
 </script>
 </body>
