@@ -32,6 +32,7 @@
   textarea{resize:vertical}
   .people button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
   .modebar .btn{flex:1;min-width:240px}  /* V151 */
+  .pics{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.pics>div{width:min(360px,100%)}.pics svg{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}.pics .pimg{height:200px;width:auto;max-width:260px;margin:0}  /* V154 */
   .how{background:var(--wood-soft);border-radius:8px;padding:10px 12px;margin-top:10px}.how:empty{display:none}  /* V153 */
   .people button.on{background:var(--wood);border-color:var(--wood);color:#fff}
   .people button .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px}
@@ -79,7 +80,7 @@
       <li><b>Start a new wood batch</b>. It gets a number: WB-001, WB-002...</li>
       <li><b>Start a step - wood batch</b>: choose the batch and the step, in order: Plane rough boards &rarr; Rip into lamellas &rarr; Glue lamellas &rarr; Plane the glued boards &rarr; Glue panels &rarr; Cut panels into blanks. A panel too wide for the planer is flattened on the CNC before the cut: VCarve program &rarr; CNC setup &rarr; Bit setup &rarr; Flatten. <b>Start timer</b>.<img class="shot" src="help/wood-start.png" alt="Start a step of a wood batch" loading="lazy"></li>
       <li><b>A new kind of work = a new step</b>: fitting a bit, mounting, the program and the cut are timed apart. <b>Save and start next</b> saves this step and starts the next one at once (choose another one in the list if the order is different).</li>
-      <li>While you work: the rules of the step stay on the screen (<b>How it is done</b>). Write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; they show in Process as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
+      <li>While you work: the rules, a drawing and the last photos of the step stay on the screen (<b>How it is done</b>). Write in <b>What I am doing</b> exactly what you do and how, fill the settings you used, add photos. <b>Files</b> (V152): a PDF, drawing, document or VCarve file you followed - up to 3, 10 MB each; they show in Process as links. <b>Pause</b> for a break. <b>Stop and save</b> when the step is done.<img class="shot" src="help/timer.png" alt="A running timer with a note, settings and a photo" loading="lazy"></li>
       <li>At the end: <b>Finish a wood batch</b>. Type the boards used and how many blanks of each size came out. A size that is not in the list goes under <b>Other sizes</b>: width and height in inches, the wood, how many (<b>+ Another size</b> for more). The blanks go on the stock with their cost (the boards of their wood + the time, shared by size); the boards come off the stock.<img class="shot" src="help/wood-finish.png" alt="Finish a wood batch with an other size" loading="lazy"></li>
     </ol>
     <h3>4. Maps: a ready blank &rarr; finished map</h3>
@@ -102,6 +103,7 @@
   </div></section>
 </main>
 <div id="busy"><div>Working…</div></div>
+<script src="step-pics.js"></script>
 <script>
 {
 // The bridge deployment of Shop Hub (Apps Script, access: Anyone); the PC's token comes from the link (#t=...).
@@ -493,7 +495,17 @@ function hintHtml(tier, name){  // V153: one hint for maps, wood batch and the r
   var st = stepsOf(tier).filter(function(x){ return x.step === name; })[0], p = ((S.process || {})[tier] || {})[name];
   return !st ? "" : '<div class="note"><b>How it is done</b> · ' + (st.kind === "machine" ? "CNC running" : "hands-on") + (p && p.median ? ' · usually ' + p.median + ' min (' + p.runs + (p.runs === 1 ? ' run)' : ' runs)') : ' · not timed yet') + '</div>' +
     (st.standard ? '<div>' + esc(st.standard) + '</div>' : '') + (st.checklist ? '<div class="note">Check: ' + esc(st.checklist) + '</div>' : '') +
+    picsHtml(tier, name, 3) +  // V154
     (p && p.notes.length ? '<div style="margin-top:4px">' + esc(p.notes[0].note) + ' <span class="note">— ' + esc(p.notes[0].person) + ', ' + esc(p.notes[0].date) + '</span></div>' : '');
+}
+function picsHtml(tier, name, max){  // V154: the step's drawing + the last photos of this step (of another size when this one has none) + files
+  var all = S.process || {}, has = function(k, f){ return ((all[k] || {})[name] || {})[f] || []; };
+  var pick = function(f){ if (has(tier, f).length || tier === WOOD) return has(tier, f);
+    var o = Object.keys(all).filter(function(k){ return k !== WOOD && has(k, f).length; })[0]; return o ? has(o, f) : []; };
+  var svg = (window.STEP_PICS || {})[String(name).trim().toLowerCase()] || "";
+  var ph = pick("photos").slice(0, max).filter(driveImg).map(function(u){ return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img class="pimg" src="' + esc(driveImg(u)) + '" alt="Photo" onerror="this.parentNode.remove()"></a>'; }).join("");
+  var fl = max ? pick("files").map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join(" ") : "";
+  return (svg || ph ? '<div class="pics">' + (svg ? '<div>' + svg + '</div>' : '') + ph + '</div>' : '') + (fl ? '<div class="row" style="margin-top:6px">' + fl + '</div>' : '');
 }
 function nextBox(t){  // V153: the next step of the same map / batch; another one can be chosen
   var list = stepsOf(t.tier), i = list.map(function(x){ return x.step; }).indexOf(t.step);
@@ -527,6 +539,7 @@ function renderProcess(){
       return '<div class="step"><h3>' + (i + 1) + '. ' + esc(x.step) + ' <span class="chip ' + (x.kind === "machine" ? "c-wood" : "c-green") + '">' + (x.kind === "machine" ? "CNC" : "hands-on") + '</span>' +
         ' <span class="note">' + (p.median ? p.median + ' min usually · ' + p.runs + (p.runs === 1 ? ' run' : ' runs') : 'not timed yet') + '</span></h3>' +
         (x.standard ? '<div>' + esc(x.standard) + '</div>' : '') + (x.checklist ? '<div class="note">Check: ' + esc(x.checklist) + '</div>' : '') +
+        picsHtml(PTIER, x.step, 0) +  // V154: the drawing; the photos and files of the step are below
         (set.length ? '<div class="kv note">' + set.map(function(k){ var f = SET_FIELDS.filter(function(s){ return s[0] === k; })[0]; return '<span><b>' + esc(f ? f[1] : k) + ':</b> ' + esc(p.settings[k]) + '</span>'; }).join("") + '</div>' : '') +
         p.notes.map(function(n){ return '<div style="margin-top:4px">' + esc(n.note) + (n.result === "redo" ? ' <span class="chip c-red">redo</span>' : '') + ' <span class="note">— ' + esc(n.person) + ', ' + esc(n.date) + '</span></div>'; }).join("") +
         ((p.files || []).length ? '<div class="row" style="margin-top:6px">' + p.files.map(function(f){ return '<a class="chip c-wood" href="' + esc(f.url) + '" target="_blank" rel="noopener">&#128206; ' + esc(f.name) + '</a>'; }).join("") + '</div>' : '') +  // V152: files open in Drive
